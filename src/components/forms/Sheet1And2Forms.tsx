@@ -62,7 +62,7 @@ export function TimeVarianceSvgChart({ shots }: { shots: Sheet1Data['shots'] }) 
           </span>
         </div>
       </div>
-      <svg viewBox="0 0 245 140" className="w-full h-auto max-h-48">
+      <svg viewBox="0 0 245 140" className="w-full h-auto max-h-48 font-sans">
         <g stroke="#E2E8F0" strokeWidth="1">
           {[15, 32, 49, 66, 83, 100, 117].map((y, idx) => (
             <line
@@ -80,7 +80,7 @@ export function TimeVarianceSvgChart({ shots }: { shots: Sheet1Data['shots'] }) 
             <line key={x} x1={x} y1="15" x2={x} y2="117" />
           ))}
         </g>
-        <g fill="#475569" fontSize="9" textAnchor="end" fontFamily="Vazirmatn, sans-serif">
+        <g fill="#475569" fontSize="9" textAnchor="end" fontFamily="'Estedad', sans-serif">
           {[34, 32, 30, 28, 26, 24, 22].map((sec, idx) => (
             <text key={sec} x="25" y={18 + idx * 17}>
               {toPersianDigits(sec)}
@@ -92,7 +92,7 @@ export function TimeVarianceSvgChart({ shots }: { shots: Sheet1Data['shots'] }) 
           fontSize="9.5"
           fontWeight="700"
           textAnchor="middle"
-          fontFamily="Vazirmatn, sans-serif"
+          fontFamily="'Estedad', sans-serif"
         >
           <text x="65" y="133">تکرار ۱</text>
           <text x="130" y="133">تکرار ۲</text>
@@ -392,7 +392,7 @@ export function Sheet1Form({ data, onChange, readOnly }: Sheet1FormProps) {
           className="bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2"
           dir="ltr"
         >
-          <span className="font-bold text-[#1E293B] font-mono">
+          <span className="font-bold text-[#1E293B] tabular-nums-fa">
             EY (%) = [ TDS (%) × Beverage (g) ] ÷ Dose (g)
           </span>
           <span dir="rtl" className="text-slate-600 font-sans">

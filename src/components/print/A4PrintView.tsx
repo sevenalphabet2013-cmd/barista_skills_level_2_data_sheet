@@ -354,12 +354,12 @@ export function A4PrintView({
                       <line x1="130" y1="15" x2="130" y2="117" />
                       <line x1="195" y1="15" x2="195" y2="117" />
                     </g>
-                    <g fill="#475569" fontSize="8.5" textAnchor="end" fontFamily="Vazirmatn, sans-serif">
+                    <g fill="#475569" fontSize="8.5" textAnchor="end" fontFamily="'Estedad', sans-serif">
                       {[34, 32, 30, 28, 26, 24, 22].map((sec, i) => (
                         <text key={sec} x="24" y={18 + i * 17}>{toPersianDigits(sec)}</text>
                       ))}
                     </g>
-                    <g fill="#1E293B" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="Vazirmatn, sans-serif">
+                    <g fill="#1E293B" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="'Estedad', sans-serif">
                       <text x="65" y="131">تکرار ۱</text>
                       <text x="130" y="131">تکرار ۲</text>
                       <text x="195" y="131">تکرار ۳</text>

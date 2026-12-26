@@ -355,7 +355,7 @@ export function InstructorPortal({
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-slate-600">
                 کد ورود:{' '}
-                <strong className="font-mono text-sm text-[#1E293B] tracking-wider">
+                <strong className="tabular-nums-fa text-sm text-[#1E293B] tracking-wider">
                   {selectedTrainee.approvalCode}
                 </strong>
               </span>
@@ -637,7 +637,7 @@ export function InstructorPortal({
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span>
                       کد ورود ۶ رقمی:{' '}
-                      <strong className="font-mono text-sm text-[#1E293B] tracking-widest">
+                      <strong className="tabular-nums-fa text-sm text-[#1E293B] tracking-widest">
                         {trainee.approvalCode}
                       </strong>
                     </span>
