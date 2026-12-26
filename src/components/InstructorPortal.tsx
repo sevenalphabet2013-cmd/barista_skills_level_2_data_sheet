@@ -41,6 +41,7 @@ export function InstructorPortal({
 }: InstructorPortalProps) {
   const [statusInfo, setStatusInfo] = useState<InstructorStatusResponse | null>(null);
   const [passcode, setPasscode] = useState('');
+  const [setupKey, setSetupKey] = useState('');
   const [confirmPasscode, setConfirmPasscode] = useState('');
   const [authError, setAuthError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -63,8 +64,8 @@ export function InstructorPortal({
         setStatusInfo(info);
         setAcademyDraft(info.academyName);
       })
-      .catch(() => {
-        setAuthError('امکان بررسی وضعیت سرور وجود ندارد.');
+      .catch((err) => {
+        setAuthError(err instanceof Error ? err.message : 'امکان بررسی وضعیت سرور وجود ندارد.');
       });
   }, []);
 
@@ -83,8 +84,8 @@ export function InstructorPortal({
     e.preventDefault();
     setAuthError('');
     if (statusInfo?.needsInitialSetup) {
-      if (passcode.trim().length < 4) {
-        setAuthError('رمز عبور مدرس باید حداقل ۴ کاراکتر باشد.');
+      if (passcode.trim().length < 12) {
+        setAuthError('رمز عبور مدرس باید حداقل ۱۲ کاراکتر باشد.');
         return;
       }
       if (passcode !== confirmPasscode) {
@@ -95,12 +96,14 @@ export function InstructorPortal({
     setLoading(true);
     try {
       const res = statusInfo?.needsInitialSetup
-        ? await api.claimInstructorPasscode(passcode)
+        ? await api.claimInstructorPasscode(passcode, setupKey)
         : await api.loginInstructor(passcode);
       setToken(res.token);
       setDashboard(res.dashboard);
       setAcademyDraft(res.dashboard.academyName);
       setPasscode('');
+      setStatusInfo(info => info ? { ...info, needsInitialSetup: false, requiresSetupKey: false } : info);
+      setSetupKey('');
       setConfirmPasscode('');
       onNotify('وارد پنل مدیریت مدرس شدید.');
     } catch (err) {
@@ -213,15 +216,26 @@ export function InstructorPortal({
           )}
 
           <form onSubmit={handleClaimOrLogin} className="space-y-4">
+            {isFirstSetup && statusInfo?.requiresSetupKey && (
+              <div className="space-y-1.5">
+                <label htmlFor="setup-key" className="text-xs font-bold">کلید یک‌بارمصرف راه‌اندازی</label>
+                <input id="setup-key" type="password" autoComplete="off" dir="ltr" required
+                  value={setupKey} onChange={e => setSetupKey(e.target.value.trim())}
+                  className="w-full min-h-[46px] px-3.5 rounded-xl border border-slate-300 text-sm" />
+                <p className="text-xs text-slate-600">این کلید را فقط مدیر دامنه از پنل Cloudflare دریافت می‌کند.</p>
+              </div>
+            )}
             <div className="space-y-1.5">
               <label htmlFor="instructor-pass" className="text-xs font-bold text-slate-700">
-                {isFirstSetup ? 'انتخاب رمز عبور مدرس (حداقل ۴ کاراکتر)' : 'رمز عبور مدرس'}
+                {isFirstSetup ? 'انتخاب رمز عبور مدرس (حداقل ۱۲ کاراکتر)' : 'رمز عبور مدرس'}
               </label>
               <input
                 id="instructor-pass"
                 type="password"
                 required
-                minLength={4}
+                minLength={isFirstSetup ? 12 : 4}
+                maxLength={128}
+                autoComplete={isFirstSetup ? 'new-password' : 'current-password'}
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
                 placeholder="••••••"
@@ -238,7 +252,9 @@ export function InstructorPortal({
                   id="instructor-pass-confirm"
                   type="password"
                   required
-                  minLength={4}
+                  minLength={isFirstSetup ? 12 : 4}
+                  maxLength={128}
+                  autoComplete={isFirstSetup ? 'new-password' : 'current-password'}
                   value={confirmPasscode}
                   onChange={(e) => setConfirmPasscode(e.target.value)}
                   placeholder="••••••"

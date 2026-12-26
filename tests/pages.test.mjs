@@ -1,0 +1,125 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { onRequest } from '../functions/api/[[path]].js';
+import { buildTraineeDirectLink } from '../src/utils/workflowRules.ts';
+import { createEmptySheet } from '../src/data/datasheets.ts';
+
+function fixture() {
+  const sql = new DatabaseSync(':memory:');
+  const DB = {
+    prepare(query) {
+      const statement = () => sql.prepare(query);
+      const bindings = () => args.length ? [Object.fromEntries(args.map((arg,i)=>['?' + (i+1),arg]))] : [];
+      let args = [];
+      return {
+        bind(...values) { args = values; return this; },
+        first() { return statement().get(...bindings()) || null; },
+        all() { return {results:statement().all(...bindings())}; },
+        run() { return statement().run(...bindings()); },
+      };
+    },
+    batch(queries) { return queries.map(q=>q.all()); },
+  };
+  const env = { DB };
+  async function call(path, method='GET', data, token, expected=200) {
+    const request = new Request('https://example.org/api/' + path, {
+      method, body: JSON.stringify(data), headers:{
+        'Content-Type':'application/json', ...(token && {Authorization:'Bearer ' + token}),
+      },
+    });
+    const response = await onRequest({request,env});
+    const body = await response.json();
+    assert.equal(response.status,expected,path + ' ' + (body.error || 'unexpected response'));
+    assert.match(response.headers.get('cache-control'),/no-store/);
+    return body;
+  }
+  return {sql,env,call};
+}
+
+test('Setup requires the private D1 key, consumes it once and gates registrations', async () => {
+  const {sql,call} = fixture();
+  const status = await call('instructor/status');
+  assert.equal(status.needsInitialSetup,true);
+  assert.equal(status.setupKey,undefined);
+  await call('requests','POST',{},null,503);
+  const passcode = crypto.randomUUID();
+  await call('instructor/claim','POST',{passcode},null,403);
+  const {setupKey} = sql.prepare('SELECT setupKey FROM b2_settings').get();
+  const login = await call('instructor/claim','POST',{passcode,setupKey},null,201);
+  assert.equal(login.dashboard.trainees.length,0);
+  assert.equal(sql.prepare('SELECT setupKey FROM b2_settings').get().setupKey,null);
+  await call('instructor/claim','POST',{passcode,setupKey},null,409);
+  await call('instructor/login','POST',{passcode:'wrong'},null,401);
+  const {token} = await call('instructor/login','POST',{passcode});
+  await call('instructor/dashboard','GET',undefined,token);
+  await call('instructor/dashboard','GET',undefined,token+'x',401);
+});
+
+test('Two students, notes, draft recovery, all seven submissions, race-safe locking and revocation', async () => {
+  const {call,env} = fixture();
+  env.INSTRUCTOR_PASSCODE = crypto.randomUUID();
+  const {token:staff} = await call('instructor/login','POST',{passcode:env.INSTRUCTOR_PASSCODE});
+  const dashboard = () => call('instructor/dashboard','GET',undefined,staff);
+  const approve = async email => {
+    const {id} = (await dashboard()).trainees.find(t=>t.email===email);
+    const {trainee} = await call('instructor/requests/'+id+'/approve','POST',undefined,staff);
+    assert.match(trainee.approvalCode,/^\d{6}$/);
+    const code = trainee.approvalCode.replace(/\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
+    const {token,workbook} = await call('trainee/verify','POST',{email,code});
+    assert.equal(workbook.approvalCode,undefined);
+    return {id,token};
+  };
+  const email = 'one@example.org', other = 'two@example.org';
+  for (const address of [email,other]) {
+    await call('requests','POST',{fullName:'هنرجوی تست', email:address},null,201);
+    await call('trainee/verify','POST',{email:address,code:'111111'},null,401);
+  }
+  const {id,token} = await approve(email);
+  const second = await approve(other);
+  await call('requests','POST',{fullName:'تغییر نام',email},null,201);
+  await call('instructor/dashboard','GET',undefined,token,401);
+  await call('trainee/workbook','GET',undefined,staff,401);
+  await call('trainee/submit/2','POST',{},token,403);
+  await call('trainee/draft/2','PUT',{},token,403);
+  await call('trainee/submit/1','POST',{data:createEmptySheet(1)},token,400);
+  await call('trainee/submit/1','POST',{data:{x:'x',y:'y',z:'z'}},token,400);
+  await call('instructor/settings','PUT',{academyName:'کیا آکادمی'},staff);
+  const read = async (t=token)=>(await call('trainee/workbook','GET',undefined,t)).workbook;
+  for(let i=1; i<=7; i++){
+    const data = createEmptySheet(i);
+    for(const k in data) if(typeof data[k]==='string') data[k]='نتیجه';
+    await call('trainee/draft/'+i,'PUT',{data},token);
+    assert.deepEqual((await read()).drafts[i],data);
+    const results = await Promise.allSettled([1,2].map(()=>call('trainee/submit/'+i,'POST',{data},token)));
+    assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
+    assert.equal(results.find(x=>x.status==='rejected').reason.actual,409);
+    await call('trainee/draft/'+i,'PUT',{data},token,409);
+    const wb = await read();
+    assert.equal(wb.drafts[i],undefined);
+    assert.deepEqual(wb.submissions[i].data,data);
+  }
+  await call('instructor/trainees/'+id+'/note/1','PUT',{note:'تمرین خوب'},staff);
+  const wb = await read();
+  assert.equal(wb.instructorNotes[1],'تمرین خوب');
+  assert.equal(wb.fullName,'هنرجوی تست');
+  assert.equal(wb.academyName,'کیا آکادمی');
+  assert.equal(Object.keys(wb.submissions).length,7);
+  assert.deepEqual((await read(second.token)).submissions,{});
+  assert.deepEqual((await read(second.token)).instructorNotes,{});
+  await call('instructor/requests/'+id+'/reject','POST',undefined,staff);
+  await call('trainee/workbook','GET',undefined,token,401);
+  await approve(email);
+  await call('trainee/workbook','GET',undefined,token,401);
+  env.INSTRUCTOR_PASSCODE = crypto.randomUUID();
+  await call('instructor/dashboard','GET',undefined,staff,401);
+});
+
+test('Login attempts are bounded and direct links omit credentials from the HTTP URL', async () => {
+  const {call,env} = fixture();
+  env.INSTRUCTOR_PASSCODE = crypto.randomUUID();
+  for (let i=0;i<11;i++) await call('instructor/login','POST',{passcode:'test'},null,i===10?429:401);
+  const link = new URL(buildTraineeDirectLink('https://example.org','A+test@example.org','123456'));
+  assert.equal(link.search,'');
+  assert.equal(new URLSearchParams(link.hash.slice(1)).get('email'),'a+test@example.org');
+});

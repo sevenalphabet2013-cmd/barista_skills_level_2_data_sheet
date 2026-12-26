@@ -1,0 +1,9 @@
+name = "kia-barista2"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-10-01"
+
+# The production D1 identifier is not a credential. No preview database is bound.
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "kia-barista2-db"
+database_id = "ad82a3a7-46d8-4a5a-b5f7-33af47ece6e2"

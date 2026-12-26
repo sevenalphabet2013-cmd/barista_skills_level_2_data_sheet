@@ -7,7 +7,7 @@ import {
   parseAverageTdsFromReadings,
   parseNumericInput,
   toPersianDigits,
-} from './baristaMath';
+} from './baristaMath.ts';
 import {
   buildApprovalEmailHref,
   canEditExercise,
@@ -16,8 +16,8 @@ import {
   getNextUnlockedSheetId,
   isValidEmailFormat,
   validateSubmissionMinimum,
-} from './workflowRules';
-import { createEmptySheet1 } from '../data/datasheets';
+} from './workflowRules.ts';
+import { createEmptySheet1 } from '../data/datasheets.ts';
 
 test('baristaMath parses Persian, Arabic, and ASCII numbers accurately', () => {
   assert.equal(parseNumericInput('۱۸٫۵'), 18.5);

@@ -23,7 +23,10 @@ async function apiRequest<T>(
     ...options,
     headers,
   });
-  const data = await res.json().catch(() => ({}));
+  if (!res.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('سرویس کاربرگ‌ها در دسترس نیست. لطفاً با مدرس تماس بگیرید.');
+  }
+  const data = await res.json();
   if (!res.ok) {
     throw new Error(
       typeof data?.error === 'string'
@@ -80,12 +83,12 @@ export const api = {
       token,
     ),
 
-  claimInstructorPasscode: (passcode: string) =>
+  claimInstructorPasscode: (passcode: string, setupKey: string) =>
     apiRequest<{ token: string; dashboard: InstructorDashboardResponse }>(
       '/api/instructor/claim',
       {
         method: 'POST',
-        body: JSON.stringify({ passcode }),
+        body: JSON.stringify({ passcode, setupKey }),
       },
     ),
 

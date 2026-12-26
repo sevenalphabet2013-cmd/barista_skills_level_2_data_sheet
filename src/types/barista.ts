@@ -334,6 +334,7 @@ export interface PublicTraineeWorkbook {
 export interface InstructorStatusResponse {
   configuredViaEnv: boolean;
   needsInitialSetup: boolean;
+  requiresSetupKey?: boolean;
   academyName: string;
 }
 

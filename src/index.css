@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Vazirmatn', Tahoma, sans-serif;
+  --font-sans: 'Vazirmatn Variable', 'Vazirmatn', Tahoma, sans-serif;
   --color-brand-navy: #1E293B;
   --color-brand-navy-dark: #131C2E;
   --color-brand-gold: #FACC15;
@@ -19,7 +19,7 @@
 
   html,
   body {
-    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    font-family: 'Vazirmatn Variable', 'Vazirmatn', Tahoma, sans-serif;
     font-feature-settings: "ss01";
     background-color: #F8FAFC;
     color: #1E293B;

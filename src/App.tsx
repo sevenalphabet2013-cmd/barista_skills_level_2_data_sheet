@@ -1,17 +1,25 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { PublicTraineeWorkbook } from './types/barista';
 import { TraineePortal } from './components/TraineePortal';
 import { InstructorPortal } from './components/InstructorPortal';
 import { A4PrintView } from './components/print/A4PrintView';
 
 export default function App() {
-  const initialQuery = useMemo(() => {
+  const [initialQuery, setInitialQuery] = useState(() => {
     const params = new URLSearchParams(window.location.search);
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
     return {
-      email: params.get('email') || '',
-      code: params.get('code') || '',
+      email: fragment.get('email') || params.get('email') || '',
+      code: fragment.get('code') || params.get('code') || '',
       role: params.get('role') === 'instructor' ? ('instructor' as const) : ('trainee' as const),
     };
+  });
+
+  React.useEffect(() => {
+    if (initialQuery.email || initialQuery.code) {
+      window.history.replaceState(null, '', window.location.pathname);
+      setInitialQuery((q) => ({ ...q, email: '', code: '' }));
+    }
   }, []);
 
   const [role, setRole] = useState<'trainee' | 'instructor'>(initialQuery.role);
@@ -25,8 +33,7 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 4000);
   };
 
-  if (printWorkbook) {
-    return (
+  const printView = printWorkbook ? (
       <A4PrintView
         traineeName={printWorkbook.fullName}
         traineeEmail={printWorkbook.email}
@@ -34,23 +41,24 @@ export default function App() {
         submissions={printWorkbook.submissions}
         onClose={() => setPrintWorkbook(null)}
       />
-    );
-  }
+  ) : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#1E293B]">
+    <>
+    {printView}
+    <div hidden={!!printWorkbook} className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#1E293B]">
       {/* Clean 3-Zone Top Navigation Bar */}
       <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4 sm:gap-8">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 min-h-14 flex items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Single-element Brand Wordmark */}
-          <span className="text-sm sm:text-base font-extrabold tracking-tight text-[#1E293B] whitespace-nowrap shrink-0">
+          <span className="hidden sm:block text-sm sm:text-base font-extrabold tracking-tight text-[#1E293B] whitespace-nowrap shrink-0">
             باریستا سطح ۲
           </span>
 
           {/* Zone 2: Concise Single-Line Nav Links */}
           <nav
             aria-label="ناوبری اصلی"
-            className="flex items-center gap-5 sm:gap-6 text-xs sm:text-sm font-semibold"
+            className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold"
           >
             <button
               type="button"
@@ -88,7 +96,7 @@ export default function App() {
                   showToast('لینک صفحه فعلی را برای مهارت‌جویان ارسال کنید.');
                 }
               }}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[38px] px-2 sm:px-3.5 py-1.5 rounded-lg bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               کپی لینک جلسه
             </button>
@@ -124,5 +132,6 @@ export default function App() {
         </div>
       )}
     </div>
+    </>
   );
 }

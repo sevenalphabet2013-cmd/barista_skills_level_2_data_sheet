@@ -1,5 +1,5 @@
 import type { ExerciseStatus, SheetId } from '../types/barista';
-import { SHEET_IDS } from '../data/datasheets';
+import { SHEET_IDS } from '../data/datasheets.ts';
 
 export function getSubmittedSheetIds(
   submissions: Partial<Record<SheetId, unknown>> | undefined,
@@ -90,15 +90,13 @@ export function buildTraineeDirectLink(
   email: string,
   approvalCode: string,
 ): string {
-  try {
-    const url = new URL(baseUrl);
-    url.searchParams.set('email', email.trim().toLowerCase());
-    url.searchParams.set('code', approvalCode.trim());
-    return url.toString();
-  } catch {
-    const cleanBase = baseUrl.replace(/\?.*$/, '');
-    return `${cleanBase}?email=${encodeURIComponent(email.trim().toLowerCase())}&code=${encodeURIComponent(approvalCode.trim())}`;
-  }
+  // Keep credentials in the fragment so HTTP requests and referrers omit them.
+  const link = new URL('/', baseUrl);
+  link.hash = new URLSearchParams({
+    email: email.trim().toLowerCase(),
+    code: approvalCode.trim(),
+  }).toString();
+  return link.href;
 }
 
 export function buildApprovalEmailHref(params: {

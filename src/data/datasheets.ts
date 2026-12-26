@@ -11,7 +11,7 @@ import type {
   SheetPayloadMap,
 } from '../types/barista';
 
-export const DEFAULT_ACADEMY_NAME = 'دوره تخصصی مهارت‌های باریستا (سطح ۲)';
+export const DEFAULT_ACADEMY_NAME = 'کیا آکادمی | مهارت‌های باریستا (سطح ۲)';
 
 export const SHEET_IDS: SheetId[] = [1, 2, 3, 4, 5, 6, 7];
 

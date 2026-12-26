@@ -234,10 +234,10 @@ export function TraineePortal({
           <div className="lg:col-span-5 space-y-5">
             <div className="space-y-2.5">
               <p className="text-xs font-semibold text-amber-700">
-                دوره تخصصی مهارت‌های باریستا · سطح ۲
+                کیا آکادمی · مهارت‌های باریستا · سطح ۲
               </p>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1E293B] leading-tight [text-wrap:balance]">
-                کاربرگ عملی دیجیتال دیتاشیت‌های ۱ تا ۷
+                دیتاشیت‌های تمرینی باریستا
               </h1>
               <p className="text-sm text-slate-600 leading-relaxed">
                 درخواست ورود خود را ثبت کنید تا مدرس کد ۶ رقمی ورود را برای شما صادر کند. تمرین‌ها به‌صورت مرحله‌به‌مرحله از ۱ تا ۷ باز می‌شوند و پس از ثبت نهایی هر تمرین، داده‌ها برای مرور و گفتگو با مدرس به‌صورت خواندنی قفل می‌شوند.
