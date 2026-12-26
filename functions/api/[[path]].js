@@ -43,15 +43,21 @@ async function route(request, env) {
     return json({ academyName, configuredViaEnv, needsInitialSetup, requiresSetupKey: needsInitialSetup });
   }
   const address = request.headers.get('CF-Connecting-IP') || 'local';
+  const action = /^POST \/instructor\/requests\/([a-f\d-]+)\/(approve|reject)$/.exec(route);
   let body = {};
   if (request.body) {
-    if (!request.headers.get('content-type')?.startsWith('application/json')) return invalid();
+    const isJson = request.headers.get('content-type')?.startsWith('application/json');
+    if (!isJson && !action) return invalid();
     if (Number(request.headers.get('content-length')) > 131072) return fail(413,'درخواست بیش از حد بزرگ است.');
     try {
       const raw = await request.arrayBuffer();
       if (raw.byteLength > 131072) return fail(413,'درخواست بیش از حد بزرگ است.');
-      body = JSON.parse(new TextDecoder().decode(raw));
-      if (!body || typeof body !== 'object' || Array.isArray(body)) return invalid();
+      // Pages may expose an empty POST as a stream. Only these two URL actions need no payload.
+      if (raw.byteLength > 0 || !action) {
+        if (!isJson) return invalid();
+        body = JSON.parse(new TextDecoder().decode(raw));
+        if (!body || typeof body !== 'object' || Array.isArray(body)) return invalid();
+      }
     } catch { return invalid(); }
   }
   const adminKey = () => signingKey + ':' + (configuredViaEnv ? 'env:' + password : config.passwordHash);
@@ -145,14 +151,17 @@ async function route(request, env) {
     await db.prepare('UPDATE b2_settings SET academyName=?1 WHERE id=1').bind(name).run();
     return json({academyName:name,dashboard:await dashboard(db,name)});
   }
-  const action = /^POST \/instructor\/requests\/([a-f\d-]+)\/(approve|reject)$/.exec(route);
   const note = /^PUT \/instructor\/trainees\/([a-f\d-]+)\/note\/([1-7])$/.exec(route);
   let changed;
   if (action) {
     const approve = action[2] === 'approve';
+    const target = approve ? 'approved' : 'rejected';
     changed = await db.prepare(`UPDATE b2_trainees SET status=?1, approvalCode=?2, approvedAt=?3,
-        generation=generation+1 WHERE id=?4 RETURNING *`)
-      .bind(approve?'approved':'rejected',approve?approvalCode():null,approve?now():null,action[1]).first();
+        generation=generation+1 WHERE id=?4 AND status<>?1 RETURNING *`)
+      .bind(target,approve?approvalCode():null,approve?now():null,action[1]).first();
+    // A duplicate click or retry must not rotate an issued code or invalidate a student session.
+    if (!changed) changed = await db.prepare('SELECT * FROM b2_trainees WHERE id=?1 AND status=?2')
+      .bind(action[1],target).first();
   } else if (note) {
     changed = await db.prepare('UPDATE b2_trainees SET instructorNotes=json_set(instructorNotes,?1,?2) WHERE id=?3 RETURNING *')
       .bind('$.' + note[2],clean(body.note).slice(0,1000),note[1]).first();

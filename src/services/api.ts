@@ -107,14 +107,14 @@ export const api = {
   approveTrainee: (token: string, traineeId: string) =>
     apiRequest<{ trainee: TraineeRecord; dashboard: InstructorDashboardResponse }>(
       `/api/instructor/requests/${encodeURIComponent(traineeId)}/approve`,
-      { method: 'POST' },
+      { method: 'POST', body: '{}' },
       token,
     ),
 
   rejectTrainee: (token: string, traineeId: string) =>
     apiRequest<{ trainee: TraineeRecord; dashboard: InstructorDashboardResponse }>(
       `/api/instructor/requests/${encodeURIComponent(traineeId)}/reject`,
-      { method: 'POST' },
+      { method: 'POST', body: '{}' },
       token,
     ),
 

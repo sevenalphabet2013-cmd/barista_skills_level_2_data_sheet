@@ -123,3 +123,37 @@ test('Login attempts are bounded and direct links omit credentials from the HTTP
   assert.equal(link.search,'');
   assert.equal(new URLSearchParams(link.hash.slice(1)).get('email'),'a+test@example.org');
 });
+
+test('Instructor actions accept zero-byte POST streams and JSON objects, without accepting malformed requests', async () => {
+  const {call,env} = fixture();
+  env.INSTRUCTOR_PASSCODE = crypto.randomUUID();
+  const {token} = await call('instructor/login','POST',{passcode:env.INSTRUCTOR_PASSCODE});
+  await call('requests','POST',{fullName:'Test Student',email:'student@example.org'},null,201);
+  const {trainees:[{id}]} = await call('instructor/dashboard','GET',undefined,token);
+  const action = async (choice, payload, expected, auth=token) => {
+    // An empty stream has a non-null Request.body, unlike an omitted body in Node.
+    const request = new Request('https://example.org/api/instructor/requests/'+id+'/'+choice,{
+      method:'POST', body:payload, headers:{'Content-Type':'application/json', 'Authorization':'Bearer '+auth},
+    });
+    assert.ok(request.body);
+    const response = await onRequest({request,env});
+    const result = await response.json();
+    assert.equal(response.status,expected,choice+' '+(result.error || 'unexpected response'));
+    return result;
+  };
+  const empty = new Uint8Array(0);
+  const approved = await action('approve', empty, 200);
+  assert.equal(approved.trainee.status, 'approved');
+  assert.match(approved.trainee.approvalCode, /^\d{6}$/);
+  const login = await call('trainee/verify','POST',{email:'student@example.org',code:approved.trainee.approvalCode});
+  const retried = await action('approve', '{}', 200);
+  assert.equal(retried.trainee.approvalCode, approved.trainee.approvalCode);
+  assert.equal(retried.trainee.approvedAt, approved.trainee.approvedAt);
+  await call('trainee/workbook','GET',undefined,login.token);
+  await action('reject', empty, 401, 'invalid');
+  await action('reject', '{', 400);
+  await action('reject', 'null', 400);
+  assert.equal((await action('reject', empty, 200)).trainee.status, 'rejected');
+  assert.equal((await action('approve', '{}', 200)).dashboard.trainees[0].status, 'approved');
+  assert.equal((await action('reject', '{}', 200)).trainee.status, 'rejected');
+});
