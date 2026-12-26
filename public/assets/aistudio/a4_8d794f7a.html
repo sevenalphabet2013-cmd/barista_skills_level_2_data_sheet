@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دیتاشیت‌های تمرینی دوره مهارت‌های باریستا (سطح ۲) - نسخه A4</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Persian Font: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            brandNavy: '#1E293B',
+            brandNavyDark: '#131C2E',
+            brandGold: '#FACC15',
+            brandGoldSoft: '#FEF9C3',
+            brandGoldWarm: '#FDE047',
+            brandAmber: '#D97706',
+            brandPaper: '#FAF9F6',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base typography & Persian numerals */
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background-color: #E2E8F0;
+      color: #1E293B;
+      margin: 0;
+      padding: 0;
+      font-feature-settings: "ss01";
+    }
+
+    /* A4 Sheet Screen Presentation */
+    .sheets-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 12px 64px 12px;
+      width: 100%;
+    }
+
+    .sheet-container {
+      width: 100%;
+      max-width: 210mm;
+      position: relative;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #FFFFFF;
+      margin: 0 auto;
+      padding: 10mm 12mm 9mm 12mm;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Responsive scaling on smaller viewports without horizontal overflow */
+    @media screen and (max-width: 820px) {
+      .sheets-wrapper {
+        padding: 12px 8px 48px 8px;
+        gap: 16px;
+      }
+      .sheet-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 8px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+      }
+      .a4-sheet {
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+
+    /* Form Inputs styled for clean digital filling AND blank paper printing */
+    .sheet-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed #94A3B8;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 11px;
+      color: #0F172A;
+      padding: 1px 3px;
+      outline: none;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .sheet-input:focus {
+      background-color: #FEFCE8;
+      border-bottom: 1.5px solid #D97706;
+    }
+
+    .cell-input {
+      width: 100%;
+      height: 100%;
+      min-height: 22px;
+      background: transparent;
+      border: none;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 10.5px;
+      color: #0F172A;
+      padding: 2px 3px;
+      outline: none;
+      text-align: center;
+      resize: none;
+    }
+
+    .cell-input.text-right-input {
+      text-align: right;
+    }
+
+    .cell-input:focus {
+      background-color: #FEFCE8;
+    }
+
+    .sheet-textarea {
+      width: 100%;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 19px,
+        #E2E8F0 19px,
+        #E2E8F0 20px
+      );
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 10.5px;
+      line-height: 20px;
+      color: #0F172A;
+      padding: 2px 8px;
+      outline: none;
+      resize: none;
+    }
+
+    .sheet-textarea:focus {
+      border-color: #D97706;
+      background-color: #FFFBEB;
+    }
+
+    /* Custom Checkbox for crisp print */
+    .print-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      min-width: 13px;
+      border: 1.5px solid #334155;
+      border-radius: 3px;
+      background: #FFFFFF;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      vertical-align: middle;
+      margin: 0;
+    }
+
+    .print-checkbox:checked {
+      background-color: #1E293B;
+      border-color: #1E293B;
+    }
+
+    .print-checkbox:checked::after {
+      content: "✓";
+      color: #FACC15;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* Data Table Styling */
+    .ds-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+
+    .ds-table th {
+      background-color: #1E293B;
+      color: #FFFFFF;
+      font-weight: 600;
+      padding: 5px 4px;
+      border: 1px solid #1E293B;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .ds-table td {
+      border: 1px solid #CBD5E1;
+      padding: 3px 4px;
+      vertical-align: middle;
+      line-height: 1.35;
+    }
+
+    .ds-table tbody tr:nth-child(even) {
+      background-color: #F8FAFC;
+    }
+
+    .ds-table-light th {
+      background-color: #F1F5F9;
+      color: #1E293B;
+      border: 1px solid #CBD5E1;
+    }
+
+    /* Print Rules for Perfect A4 Export */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 210mm;
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .sheets-wrapper {
+        display: block;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+
+      .sheet-container {
+        width: 210mm !important;
+        max-width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .sheet-container:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .a4-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+      }
+
+      /* Single-sheet print mode */
+      body.print-single-mode .sheet-container {
+        display: none !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      body.print-single-mode .sheet-container.print-target {
+        display: block !important;
+      }
+
+      /* Hide placeholder text on print so sheets remain clean for handwriting */
+      input::placeholder,
+      textarea::placeholder {
+        color: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== FLOATING CONTROL TOOLBAR (SCREEN ONLY) ===================== -->
+  <header class="no-print sticky top-0 z-40 bg-brandNavyDark/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3">
+      <!-- Top Row: Title + Academy Input + Main Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brandGold text-brandNavyDark flex items-center justify-center font-black text-base shadow">
+            B2
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+              دیتاشیت‌های چاپ‌پذیر A4 — مهارت‌های باریستا (سطح ۲)
+            </h1>
+            <p class="text-[11px] text-slate-300">
+              ۷ برگه استاندارد آماده چاپ یا ذخیره PDF • قابل تکمیل روی صفحه یا به صورت دستی
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Academy Name Live Customizer -->
+          <div class="flex items-center bg-slate-800 border border-slate-600 rounded-xl px-2.5 py-1.5">
+            <label for="academyInput" class="text-[11px] text-slate-300 ml-2 whitespace-nowrap">سربرگ آموزشگاه:</label>
+            <input
+              id="academyInput"
+              type="text"
+              value="دوره تخصصی مهارت‌های باریستا (سطح ۲)"
+              placeholder="نام آموزشگاه یا بار..."
+              class="bg-transparent text-xs text-brandGold font-semibold outline-none w-44 sm:w-52 placeholder-slate-500"
+            />
+          </div>
+
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-100 transition cursor-pointer flex items-center gap-1.5"
+            title="پاک کردن تمام مقادیر تایپ‌شده"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            پاک‌سازی فرم‌ها
+          </button>
+
+          <button
+            type="button"
+            onclick="printAllSheets()"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold bg-brandGold hover:bg-yellow-300 text-brandNavyDark shadow-md transition cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            چاپ / ذخیره PDF (همه ۷ صفحه)
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Jump Navigation Pills -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]">
+        <span class="text-slate-400 ml-1 whitespace-nowrap">پرش سریع:</span>
+        <a href="#sheet-1" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brandGold hover:text-brandNavyDark transition whitespace-nowrap">۱. تکرارپذیری بستر</a>
+        <a href="#sheet-2" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brandGold hover:text-brandNavyDark transition whitespace-nowrap">۲. پروفایل و رفراکتومتر</a>
+        <a href="#sheet-3" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brandGold hover:text-brandNavyDark transition whitespace-nowrap">۳. ارزیابی آب</a>
+        <a href="#sheet-4" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brandGold hover:text-brandNavyDark transition whitespace-nowrap">۴. ارزیابی حسی CVA</a>
+        <a href="#sheet-5" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brandGold hover:text-brandNavyDark transition whitespace-nowrap">۵. مثلثی و عیب‌یابی</a>
+        <a href="#sheet-6" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brandGold hover:text-brandNavyDark transition whitespace-nowrap">۶. کالیبراسیون صبح‌گاهی</a>
+        <a href="#sheet-7" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brandGold hover:text-brandNavyDark transition whitespace-nowrap">۷. چالش ۵ شات</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Custom Toast Notification (No alert()) -->
+  <div id="toastBox" class="no-print fixed bottom-5 left-5 z-50 hidden bg-brandNavyDark text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border border-brandGold/60 items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-brandGold"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No confirm()) -->
+  <div id="resetModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+      <h3 class="text-sm font-extrabold text-brandNavy mb-2">پاک‌سازی داده‌های ثبت‌شده؟</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">
+        تمام مقادیر تایپ‌شده و تیک‌های داخل ۷ برگه پاک می‌شوند تا فرم‌ها برای چاپ خام آماده شوند. (نام سربرگ آموزشگاه حفظ می‌شود.)
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+          انصراف
+        </button>
+        <button type="button" onclick="confirmResetForms()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white cursor-pointer">
+          بله، پاک کن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN SHEETS WRAPPER ===================== -->
+  <main class="sheets-wrapper">
+
+    <!-- ========================================================================= -->
+    <!-- DATASHEET 1: PUCK PREP REPEATABILITY (SESSION 1 / CH 2 - SLIDES 18,19,25,27) -->
+    <!-- ========================================================================= -->
+    <section id="sheet-1" class="sheet-container">
+      <!-- Single Sheet Print Action (Screen Only) -->
+      <div class="no-print flex justify-between items-center mb-1.5 px-1">
+        <span class="text-xs font-bold text-slate-600">صفحه ۱ از ۷ — دیتاشیت ۱</span>
+        <button type="button" onclick="printSingleSheet('sheet-1')" class="text-[11px] font-bold text-brandNavy bg-white hover:bg-brandGoldSoft border border-slate-300 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer">
+          چاپ فقط همین برگه (A4)
+        </button>
+      </div>
+
+      <article class="a4-sheet">
+        <!-- TOP CONTENT -->
+        <div class="flex flex-col gap-3">
+          <!-- Header Banner -->
+          <div class="bg-brandNavy text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-brandGold">
+            <div>
+              <div class="flex items-center gap-2 text-[10px] text-brandGold font-semibold mb-0.5">
+                <span class="academy-label">دوره تخصصی مهارت‌های باریستا (سطح ۲)</span>
+                <span>•</span>
+                <span>جلسه اول / فصل ۲: آسیاب و آماده‌سازی بستر قهوه</span>
+              </div>
+              <h2 class="text-base font-extrabold tracking-tight">
+                دیتاشیت ۱: آزمایش تکرارپذیری آماده‌سازی بستر قهوه (روش معمول در برابر WDT)
+              </h2>
+            </div>
+            <div class="bg-brandGold text-brandNavyDark rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
+              <div class="text-[9px] font-bold">کد برگه</div>
+              <div class="text-sm font-black">DS-01</div>
+            </div>
+          </div>
+
+          <!-- Test Question Banner -->
+          <div class="bg-brandGoldSoft border-r-4 border-brandGold rounded-lg px-3 py-1.5 text-[11px] text-brandNavy flex items-center justify-between gap-2">
+            <div>
+              <span class="font-extrabold">پرسش آزمون:</span>
+              کدام روش توزیع روی همین آسیاب و بسکت، تکرارپذیری بهتر (دامنه نوسان کمتر)، بازده استخراج (EY) بالاتر و طعم نزدیک‌تر به هدف ایجاد می‌کند؟
+            </div>
+            <span class="text-[9.5px] font-bold bg-white/80 px-2 py-0.5 rounded border border-amber-300 whitespace-nowrap">اسلایدهای ۱۸، ۱۹، ۲۵، ۲۷</span>
+          </div>
+
+          <!-- Metadata & Fixed Variables Grid -->
+          <div class="border border-slate-300 rounded-lg p-2.5 bg-slate-50/70">
+            <div class="text-[10.5px] font-extrabold text-brandNavy mb-2 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-brandGold inline-block"></span>
+              اطلاعات پایه و متغیرهای ثابت آزمون (در هر ۶ شات ثابت بمانند)
+            </div>
+            <div class="grid grid-cols-4 gap-x-3 gap-y-2 text-[10.5px]">
+              <div class="flex items-center gap-1">
+                <span class="font-semibold whitespace-nowrap text-slate-600">هنرجو / گروه:</span>
+                <input type="text" class="sheet-input" placeholder="نام..." />
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold whitespace-nowrap text-slate-600">تاریخ:</span>
+                <input type="text" class="sheet-input" placeholder="۱۴۰۵/..." />
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold whitespace-nowrap text-slate-600">قهوه و تاریخ رُست:</span>
+                <input type="text" class="sheet-input" placeholder="نام و تاریخ..." />
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold whitespace-nowrap text-slate-600">آسیاب و درجه:</span>
+                <input type="text" class="sheet-input" placeholder="مدل / درجه..." />
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold whitespace-nowrap text-slate-600">نوع و سایز بسکت:</span>
+                <input type="text" class="sheet-input" placeholder="مثلاً ۵۸mm / 18g" />
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold whitespace-nowrap text-slate-600">دمای هدف:</span>
+                <input type="text" class="sheet-input" placeholder="مثلاً ۹۳°C" />
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold whitespace-nowrap text-slate-600">دوز هدف (≤0.25g):</span>
+                <input type="text" class="sheet-input" placeholder="گرم" />
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold whitespace-nowrap text-slate-600">وزن خروجی هدف:</span>
+                <input type="text" class="sheet-input" placeholder="گرم" />
+              </div>
+            </div>
+
+            <!-- Methods Definition -->
+            <div class="grid grid-cols-2 gap-3 mt-2.5 pt-2 border-t border-slate-200 text-[10.5px]">
+              <div class="bg-white border border-slate-200 rounded-md px-2.5 py-1.5 flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-brandNavy shrink-0"></span>
+                <span class="font-bold whitespace-nowrap">روش A (معمول بار):</span>
+                <input type="text" class="sheet-input" placeholder="مثلاً ضربه افقی / گرومر..." />
+              </div>
+              <div class="bg-white border border-amber-300 rounded-md px-2.5 py-1.5 flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-brandGold shrink-0"></span>
+                <span class="font-bold whitespace-nowrap">روش B (WDT):</span>
+                <span class="text-[9.5px] text-slate-500 whitespace-nowrap">عمق:</span>
+                <input type="text" class="sheet-input w-12" />
+                <span class="text-[9.5px] text-slate-500 whitespace-nowrap">الگو و دور:</span>
+                <input type="text" class="sheet-input" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 6-Shot Interleaved Table -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-[11px] font-extrabold text-brandNavy">جدول ثبت ۶ شات با ترتیب درهم (A, B, A, B, A, B)</h3>
+              <span class="text-[9.5px] text-slate-500">نکته: شات پرت را حذف نکنید؛ علت احتمالی آن را در ستون یادداشت بنویسید.</span>
+            </div>
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 5%;">#</th>
+                  <th style="width: 14%;">روش و تکرار</th>
+                  <th style="width: 8%;">دوز<br/>(g)</th>
+                  <th style="width: 9%;">خروجی<br/>(g)</th>
+                  <th style="width: 9%;">زمان<br/>(s)</th>
+                  <th style="width: 22%;">نشانه‌های جریان و پاشش<br/><span class="font-normal text-[9px] text-slate-300">(چنلینگ ماکرو / یکنواختی / کریما)</span></th>
+                  <th style="width: 8%;">TDS<br/>(%)</th>
+                  <th style="width: 8%;">EY<br/>(%)</th>
+                  <th style="width: 17%;">یادداشت / علت شات پرت</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-center font-bold">۱</td>
+                  <td class="font-bold text-brandNavy"><span class="inline-block w-2 h-2 rounded-full bg-brandNavy ml-1"></span>روش A — تکرار ۱</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td class="text-center font-bold">۲</td>
+                  <td class="font-bold text-amber-800"><span class="inline-block w-2 h-2 rounded-full bg-brandGold ml-1"></span>روش B — تکرار ۱</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td class="text-center font-bold">۳</td>
+                  <td class="font-bold text-brandNavy"><span class="inline-block w-2 h-2 rounded-full bg-brandNavy ml-1"></span>روش A — تکرار ۲</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td class="text-center font-bold">۴</td>
+                  <td class="font-bold text-amber-800"><span class="inline-block w-2 h-2 rounded-full bg-brandGold ml-1"></span>روش B — تکرار ۲</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td class="text-center font-bold">۵</td>
+                  <td class="font-bold text-brandNavy"><span class="inline-block w-2 h-2 rounded-full bg-brandNavy ml-1"></span>روش A — تکرار ۳</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td class="text-center font-bold">۶</td>
+                  <td class="font-bold text-amber-800"><span class="inline-block w-2 h-2 rounded-full bg-brandGold ml-1"></span>روش B — تکرار ۳</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Analysis Table + Visual Plot Grid (Inspired by Slide 19) -->
+          <div class="grid grid-cols-12 gap-3 items-stretch">
+            <!-- Summary Calculations Table -->
+            <div class="col-span-7 flex flex-col justify-between">
+              <div class="text-[11px] font-extrabold text-brandNavy mb-1">تحلیل تکرارپذیری و چشیدن کور</div>
+              <table class="ds-table">
+                <thead>
+                  <tr>
+                    <th style="width: 44%;">شاخص مقایسه</th>
+                    <th style="width: 28%;">روش A (معمول)</th>
+                    <th style="width: 28%;">روش B (WDT)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-semibold">میانگین زمان شات (ثانیه)</td>
+                    <td><input type="text" class="cell-input" /></td>
+                    <td><input type="text" class="cell-input" /></td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">کمینه / بیشینه زمان (ثانیه)</td>
+                    <td><input type="text" class="cell-input" placeholder="Min / Max" /></td>
+                    <td><input type="text" class="cell-input" placeholder="Min / Max" /></td>
+                  </tr>
+                  <tr class="bg-amber-50/70">
+                    <td class="font-extrabold text-brandNavy">دامنه نوسان زمان (Max − Min)</td>
+                    <td><input type="text" class="cell-input font-bold" /></td>
+                    <td><input type="text" class="cell-input font-bold" /></td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">میانگین EY (%) <span class="text-[9px] text-slate-400">(اختیاری)</span></td>
+                    <td><input type="text" class="cell-input" /></td>
+                    <td><input type="text" class="cell-input" /></td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">دامنه نوسان EY (%) <span class="text-[9px] text-slate-400">(اختیاری)</span></td>
+                    <td><input type="text" class="cell-input" /></td>
+                    <td><input type="text" class="cell-input" /></td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">نتیجه چشیدن کور (طعم هدف)</td>
+                    <td><input type="text" class="cell-input text-right-input" /></td>
+                    <td><input type="text" class="cell-input text-right-input" /></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="mt-1.5 bg-slate-100 rounded-md px-2.5 py-1 text-[9.5px] text-slate-700 flex items-center justify-between" dir="ltr">
+                <span class="font-bold text-brandNavy">EY (%) = [ TDS (%) × Beverage (g) ] ÷ Dose (g)</span>
+                <span dir="rtl" class="text-slate-500">فرمول بازده استخراج:</span>
+              </div>
+            </div>
+
+            <!-- Hand-Plot Chart Box (Like Slide 19) -->
+            <div class="col-span-5 border border-slate-300 rounded-lg p-2.5 flex flex-col justify-between bg-white">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10.5px] font-extrabold text-brandNavy">نمودار ترسیمی نوسان زمان (ثانیه)</span>
+                  <div class="flex items-center gap-2 text-[9px]">
+                    <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-brandNavy inline-block"></i>A</span>
+                    <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-brandGold inline-block"></i>B</span>
+                  </div>
+                </div>
+                <p class="text-[9px] text-slate-500 mb-1.5">زمان ۳ تکرار هر روش را روی محور نقطه‌گذاری و به هم وصل کنید:</p>
+              </div>
+              <svg viewBox="0 0 240 135" class="w-full h-auto">
+                <!-- Horizontal grid lines -->
+                <g stroke="#E2E8F0" stroke-width="1">
+                  <line x1="30" y1="15" x2="230" y2="15" />
+                  <line x1="30" y1="32" x2="230" y2="32" />
+                  <line x1="30" y1="49" x2="230" y2="49" />
+                  <line x1="30" y1="66" x2="230" y2="66" />
+                  <line x1="30" y1="83" x2="230" y2="83" />
+                  <line x1="30" y1="100" x2="230" y2="100" />
+                  <line x1="30" y1="117" x2="230" y2="117" stroke="#94A3B8" />
+                </g>
+                <!-- Vertical guide lines for 3 trials -->
+                <g stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3">
+                  <line x1="65" y1="15" x2="65" y2="117" />
+                  <line x1="130" y1="15" x2="130" y2="117" />
+                  <line x1="195" y1="15" x2="195" y2="117" />
+                </g>
+                <!-- Y-Axis Labels -->
+                <g fill="#475569" font-size="8.5" text-anchor="end" font-family="Vazirmatn, sans-serif">
+                  <text x="24" y="18">۳۴</text>
+                  <text x="24" y="35">۳۲</text>
+                  <text x="24" y="52">۳۰</text>
+                  <text x="24" y="69">۲۸</text>
+                  <text x="24" y="86">۲۶</text>
+                  <text x="24" y="103">۲۴</text>
+                  <text x="24" y="120">۲۲</text>
+                </g>
+                <!-- X-Axis Labels -->
+                <g fill="#1E293B" font-size="9" font-weight="700" text-anchor="middle" font-family="Vazirmatn, sans-serif">
+                  <text x="65" y="131">تکرار ۱</text>
+                  <text x="130" y="131">تکرار ۲</text>
+                  <text x="195" y="131">تکرار ۳</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Conclusion Box -->
+          <div class="border-2 border-brandNavy rounded-lg p-2.5 bg-brandPaper">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-[11px]">
+              <span class="font-extrabold text-brandNavy">نتیجه‌گیری و انتخاب روش موقت برای بار:</span>
+              <div class="flex items-center gap-4">
+                <label class="flex items-center gap-1.5 font-bold cursor-pointer">
+                  <input type="checkbox" class="print-checkbox" /> روش A (معمول بار)
+                </label>
+                <label class="flex items-center gap-1.5 font-bold cursor-pointer">
+                  <input type="checkbox" class="print-checkbox" /> روش B (توزیع سوزنی WDT)
+                </label>
+              </div>
+            </div>
+            <div class="text-[10px] text-slate-600 mb-1">دلیل انتخاب (ترکیب نوسان کمتر، EY بالاتر و نزدیکی به طعم هدف):</div>
+            <textarea rows="2" class="sheet-textarea" placeholder="توضیحات تحلیلی..."></textarea>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
+          <span>سه تکرار برای مشاهده نوسان کافی است نه نتیجه آماری قطعی؛ در شرایط ثابت، EY بالاتر و پراکندگی کمتر نشانه جریان یکنواخت‌تر است.</span>
+          <span class="font-bold text-brandNavy">صفحه ۱ از ۷</span>
+        </footer>
+      </article>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- DATASHEET 2: PROFILES & REFRACTOMETRY (SESSION 1 / CH 3 - SLIDES 28-35)  -->
+    <!-- ========================================================================= -->
+    <section id="sheet-2" class="sheet-container">
+      <div class="no-print flex justify-between items-center mb-1.5 px-1">
+        <span class="text-xs font-bold text-slate-600">صفحه ۲ از ۷ — دیتاشیت ۲</span>
+        <button type="button" onclick="printSingleSheet('sheet-2')" class="text-[11px] font-bold text-brandNavy bg-white hover:bg-brandGoldSoft border border-slate-300 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer">
+          چاپ فقط همین برگه (A4)
+        </button>
+      </div>
+
+      <article class="a4-sheet">
+        <div class="flex flex-col gap-2.5">
+          <!-- Header Banner -->
+          <div class="bg-brandNavy text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-brandGold">
+            <div>
+              <div class="flex items-center gap-2 text-[10px] text-brandGold font-semibold mb-0.5">
+                <span class="academy-label">دوره تخصصی مهارت‌های باریستا (سطح ۲)</span>
+                <span>•</span>
+                <span>جلسه اول / فصل ۳: پروفایل و رفراکتومتری</span>
+              </div>
+              <h2 class="text-base font-extrabold tracking-tight">
+                دیتاشیت ۲: آزمایش مقایسه پروفایل‌های عصاره‌گیری با رفراکتومتر
+              </h2>
+            </div>
+            <div class="bg-brandGold text-brandNavyDark rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
+              <div class="text-[9px] font-bold">کد برگه</div>
+              <div class="text-sm font-black">DS-02</div>
+            </div>
+          </div>
+
+          <!-- Test Question & Design Setup -->
+          <div class="grid grid-cols-12 gap-2.5">
+            <div class="col-span-7 border border-slate-300 rounded-lg p-2.5 bg-slate-50/70 text-[10px] space-y-1.5">
+              <div class="font-extrabold text-brandNavy flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-brandGold inline-block"></span>
+                ۱. طراحی آزمون و متغیرهای ثابت
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="font-bold text-slate-600">نوع مقایسه:</span>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> تک‌متغیره (علت‌یابی)</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> دو رسپی کامل (انتخاب منو)</label>
+              </div>
+              <div class="grid grid-cols-2 gap-x-2 gap-y-1">
+                <div class="flex items-center gap-1"><span class="text-slate-600 font-semibold whitespace-nowrap">قهوه:</span><input type="text" class="sheet-input" /></div>
+                <div class="flex items-center gap-1"><span class="text-slate-600 font-semibold whitespace-nowrap">دوز ثابت:</span><input type="text" class="sheet-input" placeholder="g" /></div>
+                <div class="flex items-center gap-1"><span class="text-slate-600 font-semibold whitespace-nowrap">دمای هدف:</span><input type="text" class="sheet-input" placeholder="°C" /></div>
+                <div class="flex items-center gap-1"><span class="text-slate-600 font-semibold whitespace-nowrap">بسکت/آسیاب:</span><input type="text" class="sheet-input" /></div>
+              </div>
+              <div class="pt-1 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                <span class="font-bold text-brandNavy">پروفایل مدرن مقابل ۹ بار تخت:</span>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> اهرمی/کاهشی</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> شکوفه‌زدن</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> توربو</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> آلونژه رائو</label>
+              </div>
+            </div>
+
+            <!-- Refractometer Protocol Checklist -->
+            <div class="col-span-5 bg-brandGoldSoft border border-amber-300 rounded-lg p-2.5 text-[9.5px] space-y-1">
+              <div class="font-extrabold text-brandNavy text-[10.5px] mb-1">چک‌لیست الزامی پروتکل رفراکتومتری</div>
+              <label class="flex items-start gap-1.5 cursor-pointer">
+                <input type="checkbox" class="print-checkbox mt-0.5" />
+                <span>صفر کردن با آب مقطر در دمای پایدار</span>
+              </label>
+              <label class="flex items-start gap-1.5 cursor-pointer">
+                <input type="checkbox" class="print-checkbox mt-0.5" />
+                <span>وزن کردن کل شات و هم‌زدن کامل (یکنواختی کریما و مایع)</span>
+              </label>
+              <label class="flex items-start gap-1.5 cursor-pointer">
+                <input type="checkbox" class="print-checkbox mt-0.5" />
+                <span>فیلتر سرنگی یکسان: ☐ همیشه فیلتر / ☐ هرگز فیلتر</span>
+              </label>
+              <label class="flex items-start gap-1.5 cursor-pointer">
+                <input type="checkbox" class="print-checkbox mt-0.5" />
+                <span>دمای پایدار نمونه، منشور تمیز/خشک و میانگین ۲–۳ خوانش</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Shot Data Table -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-[11px] font-extrabold text-brandNavy">۲. جدول اجرای آزمون (ترتیب متوازن + شات تأییدی)</h3>
+              <span class="text-[9px] text-slate-500">حساسیت: خطای ۰٫۲ واحد در TDS در نسبت ۱:۲٫۲، مقدار EY را حدود ۰٫۴۴ واحد جابه‌جا می‌کند.</span>
+            </div>
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 13%;">پروفایل / شات</th>
+                  <th style="width: 8%;">کد کور<br/>۳ رقمی</th>
+                  <th style="width: 8%;">درجه<br/>آسیاب</th>
+                  <th style="width: 7%;">دوز<br/>(g)</th>
+                  <th style="width: 8%;">خروجی<br/>(g)</th>
+                  <th style="width: 8%;">نسبت</th>
+                  <th style="width: 10%;">زمان کل / مکث<br/>(s)</th>
+                  <th style="width: 9%;">دبی تقریبی<br/>(ml/s)</th>
+                  <th style="width: 19%;">خوانش‌های TDS و میانگین (%)</th>
+                  <th style="width: 10%;">بازده EY<br/>(%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold text-brandNavy">پایه — شات ۱</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" placeholder="مثال: 9.1 / 9.2 → 9.15" /></td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-amber-800">مدرن — شات ۱</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">پایه — شات ۲</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-amber-800">مدرن — شات ۲</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                </tr>
+                <tr class="bg-amber-50">
+                  <td class="font-extrabold text-brandNavy">شات تأییدی ★</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Blind Tasting Table (Separating Strength / Flavor Intensity / Body per Slide 32) -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-[11px] font-extrabold text-brandNavy">۳. چشیدن کور و تفکیک سه ویژگی فنجان (در دمای نزدیک)</h3>
+              <span class="text-[9px] text-slate-500">غلظت، شدت طعم و تن‌واری را جداگانه ثبت کنید (اسپرسوی تلخ‌تر الزاماً غلیظ‌تر نیست).</span>
+            </div>
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 11%;">کد ۳ رقمی</th>
+                  <th style="width: 21%;">غلظت ادراک‌شده<br/><span class="font-normal text-[8.5px] text-slate-300">(جدا از تلخی)</span></th>
+                  <th style="width: 24%;">شدت طعم<br/><span class="font-normal text-[8.5px] text-slate-300">(اسیدیته، تلخی، رایحه غالب)</span></th>
+                  <th style="width: 24%;">تن‌واری و بافت<br/><span class="font-normal text-[8.5px] text-slate-300">(وزن روی زبان / نرمی یا زبری)</span></th>
+                  <th style="width: 20%;">شفافیت و پس‌مزه</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Reference Profile Strip (Compact Guide from Slide 28) -->
+          <div class="grid grid-cols-5 gap-1.5 text-[9px] bg-slate-100 rounded-lg p-2 border border-slate-200">
+            <div class="bg-white rounded p-1.5 border border-slate-200">
+              <div class="font-extrabold text-brandNavy">سنتی ۹ بار تخت</div>
+              <div class="text-slate-600">دبی: ۰٫۵–۱٫۵ | ~۱:۲ | ۲۶–۳۰s</div>
+            </div>
+            <div class="bg-white rounded p-1.5 border border-slate-200">
+              <div class="font-extrabold text-brandNavy">اهرمی / کاهشی</div>
+              <div class="text-slate-600">اوج ۹ بار و افت؛ پس‌مزه تلخ کمتر</div>
+            </div>
+            <div class="bg-white rounded p-1.5 border border-slate-200">
+              <div class="font-extrabold text-brandNavy">شکوفه‌زدن</div>
+              <div class="text-slate-600">مکث تا ۳۰s؛ آسیاب ریز؛ EY بالا</div>
+            </div>
+            <div class="bg-white rounded p-1.5 border border-slate-200">
+              <div class="font-extrabold text-brandNavy">توربو (Turbo)</div>
+              <div class="text-slate-600">دبی ۲–۵ | ۱:۲–۱:۳ | آسیاب درشت</div>
+            </div>
+            <div class="bg-white rounded p-1.5 border border-slate-200">
+              <div class="font-extrabold text-brandNavy">آلونژه رائو</div>
+              <div class="text-slate-600">دبی ثابت ~۴ | ۱:۵ | ~۳۰s تمیز</div>
+            </div>
+          </div>
+
+          <!-- Section 4: Data Analysis & Day 2 Question -->
+          <div class="border-2 border-brandNavy rounded-lg p-2.5 bg-brandPaper space-y-2 text-[10px]">
+            <div class="font-extrabold text-brandNavy text-[11px]">۴. تحلیل داده، شات تأییدی و جمع‌بندی</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <div class="font-semibold text-slate-700 mb-0.5">بررسی موارد ناسازگار (TDS بالا اما EY پایین / داده پایدار اما طعم نامرتبط):</div>
+                <textarea rows="2" class="sheet-textarea"></textarea>
+              </div>
+              <div>
+                <div class="font-semibold text-slate-700 mb-0.5">تغییر ثبت‌شده برای شات تأییدی و نتیجه آن:</div>
+                <textarea rows="2" class="sheet-textarea"></textarea>
+              </div>
+            </div>
+            <div class="grid grid-cols-12 gap-2 items-center pt-1">
+              <div class="col-span-5 flex items-center gap-3 font-bold">
+                <span>انتخاب موقت:</span>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> پروفایل پایه</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> پروفایل مدرن</label>
+              </div>
+              <div class="col-span-7 flex items-center gap-1.5">
+                <span class="font-bold whitespace-nowrap text-brandNavy">پرسش آزمون روز دوم:</span>
+                <input type="text" class="sheet-input" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
+          <span>EY میانگین کل کیک است و تضمین طعم نیست؛ داور نهایی فنجان است.</span>
+          <span class="font-bold text-brandNavy">صفحه ۲ از ۷</span>
+        </footer>
+      </article>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- DATASHEET 3: WATER QUALITY & SENSORY TEST (SESSION 2 / CH 5 - SLIDES 39-41) -->
+    <!-- ========================================================================= -->
+    <section id="sheet-3" class="sheet-container">
+      <div class="no-print flex justify-between items-center mb-1.5 px-1">
+        <span class="text-xs font-bold text-slate-600">صفحه ۳ از ۷ — دیتاشیت ۳</span>
+        <button type="button" onclick="printSingleSheet('sheet-3')" class="text-[11px] font-bold text-brandNavy bg-white hover:bg-brandGoldSoft border border-slate-300 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer">
+          چاپ فقط همین برگه (A4)
+        </button>
+      </div>
+
+      <article class="a4-sheet">
+        <div class="flex flex-col gap-3.5">
+          <!-- Header Banner -->
+          <div class="bg-brandNavy text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-brandGold">
+            <div>
+              <div class="flex items-center gap-2 text-[10px] text-brandGold font-semibold mb-0.5">
+                <span class="academy-label">دوره تخصصی مهارت‌های باریستا (سطح ۲)</span>
+                <span>•</span>
+                <span>جلسه دوم / فصل ۵: آب و تأثیر آن بر کیفیت اسپرسو</span>
+              </div>
+              <h2 class="text-base font-extrabold tracking-tight">
+                دیتاشیت ۳: ارزیابی آب ورودی دستگاه و مقایسه حسی دو آب با TDS یکسان
+              </h2>
+            </div>
+            <div class="bg-brandGold text-brandNavyDark rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
+              <div class="text-[9px] font-bold">کد برگه</div>
+              <div class="text-sm font-black">DS-03</div>
+            </div>
+          </div>
+
+          <!-- Key Principle Box -->
+          <div class="bg-brandGoldSoft border-r-4 border-brandGold rounded-lg px-3 py-2 text-[10.5px] text-brandNavy">
+            <span class="font-extrabold">نکته کلیدی:</span>
+            دو آب با عدد <span class="font-bold">TDS یکسان</span> ممکن است سختی و قلیائیت کاملاً متفاوتی داشته باشند. همچنین <span class="font-bold">کلرید</span> و <span class="font-bold">کلر آزاد</span> دو شاخص جداگانه‌اند؛ حذف بوی کلر، ایمنی آب برای دستگاه را تضمین نمی‌کند.
+          </div>
+
+          <!-- Monitoring Meta -->
+          <div class="grid grid-cols-3 gap-3 border border-slate-300 rounded-lg p-2.5 bg-slate-50/70 text-[10.5px]">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-slate-600 whitespace-nowrap">تاریخ پایش:</span>
+              <input type="text" class="sheet-input" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-slate-600 whitespace-nowrap">آخرین تعویض فیلتر:</span>
+              <input type="text" class="sheet-input" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-slate-600 whitespace-nowrap">مدل دستگاه اسپرسو:</span>
+              <input type="text" class="sheet-input" />
+            </div>
+          </div>
+
+          <!-- Section 1: Incoming Water Specs Table with Visual Range Bars -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-[11.5px] font-extrabold text-brandNavy">بخش ۱: مقایسه آب ورودی با مشخصات مرجع دستگاه (نمونه لامارزوکو — بر حسب ppm)</h3>
+              <span class="text-[9.5px] text-slate-500">برای هر دستگاه، راهنمای همان مدل بررسی شود.</span>
+            </div>
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 19%;">پارامتر</th>
+                  <th style="width: 12%;">عدد شما<br/>(ppm)</th>
+                  <th style="width: 15%;">بازه نمونه مرجع</th>
+                  <th style="width: 20%;">نمای بازه (۰ تا ۱۵۰ ppm)</th>
+                  <th style="width: 21%;">کاربرد در ارزیابی</th>
+                  <th style="width: 13%;">تطابق</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold text-brandNavy">مواد محلول (TDS)</td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td class="text-center font-semibold">۹۰ تا ۱۵۰</td>
+                  <td class="px-2">
+                    <div class="w-full h-3 bg-slate-200 rounded relative overflow-hidden" dir="ltr">
+                      <div class="absolute top-0 bottom-0 bg-brandNavy rounded" style="left: 60%; width: 40%;"></div>
+                    </div>
+                  </td>
+                  <td class="text-[9.5px]">مقدار تقریبی املاح (نوع یون را نمی‌گوید)</td>
+                  <td class="text-center text-[9.5px]">
+                    <label class="inline-flex items-center gap-0.5 ml-1.5"><input type="checkbox" class="print-checkbox" /> بله</label>
+                    <label class="inline-flex items-center gap-0.5"><input type="checkbox" class="print-checkbox" /> خیر</label>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">سختی کل (CaCO₃)</td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td class="text-center font-semibold">۷۰ تا ۱۰۰</td>
+                  <td class="px-2">
+                    <div class="w-full h-3 bg-slate-200 rounded relative overflow-hidden" dir="ltr">
+                      <div class="absolute top-0 bottom-0 bg-brandNavy rounded" style="left: 46.6%; width: 20%;"></div>
+                    </div>
+                  </td>
+                  <td class="text-[9.5px]">کلسیم/منیزیم؛ احتمال رسوب کنار قلیائیت</td>
+                  <td class="text-center text-[9.5px]">
+                    <label class="inline-flex items-center gap-0.5 ml-1.5"><input type="checkbox" class="print-checkbox" /> بله</label>
+                    <label class="inline-flex items-center gap-0.5"><input type="checkbox" class="print-checkbox" /> خیر</label>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">قلیائیت (CaCO₃)</td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td class="text-center font-semibold">۴۰ تا ۸۰</td>
+                  <td class="px-2">
+                    <div class="w-full h-3 bg-slate-200 rounded relative overflow-hidden" dir="ltr">
+                      <div class="absolute top-0 bottom-0 bg-brandGold border border-amber-500 rounded" style="left: 26.6%; width: 26.7%;"></div>
+                    </div>
+                  </td>
+                  <td class="text-[9.5px]">ظرفیت بافری و ادراک اسیدیته</td>
+                  <td class="text-center text-[9.5px]">
+                    <label class="inline-flex items-center gap-0.5 ml-1.5"><input type="checkbox" class="print-checkbox" /> بله</label>
+                    <label class="inline-flex items-center gap-0.5"><input type="checkbox" class="print-checkbox" /> خیر</label>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">کلرید (Cl⁻)</td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td class="text-center font-semibold">تا ۳۰</td>
+                  <td class="px-2">
+                    <div class="w-full h-3 bg-slate-200 rounded relative overflow-hidden" dir="ltr">
+                      <div class="absolute top-0 bottom-0 bg-amber-600 rounded" style="left: 0%; width: 20%;"></div>
+                    </div>
+                  </td>
+                  <td class="text-[9.5px]">خطر خوردگی قطعات داخلی دستگاه</td>
+                  <td class="text-center text-[9.5px]">
+                    <label class="inline-flex items-center gap-0.5 ml-1.5"><input type="checkbox" class="print-checkbox" /> بله</label>
+                    <label class="inline-flex items-center gap-0.5"><input type="checkbox" class="print-checkbox" /> خیر</label>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">کلر آزاد (تست کیت/بو)</td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td class="text-center font-semibold">۰ (عدم حضور)</td>
+                  <td class="px-2 text-center text-[9px] text-slate-500">باید کاملاً حذف شده باشد</td>
+                  <td class="text-[9.5px]">طعم و بوی نامطلوب در فنجان</td>
+                  <td class="text-center text-[9.5px]">
+                    <label class="inline-flex items-center gap-0.5 ml-1.5"><input type="checkbox" class="print-checkbox" /> بله</label>
+                    <label class="inline-flex items-center gap-0.5"><input type="checkbox" class="print-checkbox" /> خیر</label>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="mt-2 flex items-center gap-2 text-[10.5px]">
+              <span class="font-bold text-brandNavy whitespace-nowrap">اقدام اصلاحی مورد نیاز (فیلتر / بای‌پس / سرویس):</span>
+              <input type="text" class="sheet-input" />
+            </div>
+          </div>
+
+          <!-- Section 2: Sensory Comparison of Two Waters -->
+          <div class="border-2 border-brandNavy rounded-xl p-3.5 bg-brandPaper space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[12px] font-extrabold text-brandNavy">بخش ۲: آزمون مقایسه حسی دو آب (TDS مشابه، قلیائیت متفاوت)</h3>
+              <span class="text-[9.5px] bg-brandGold text-brandNavyDark font-bold px-2 py-0.5 rounded">ارزیابی کور روی قهوه یکسان</span>
+            </div>
+
+            <!-- Two Water Cards Side by Side -->
+            <div class="grid grid-cols-2 gap-3.5">
+              <!-- Water 1 -->
+              <div class="bg-white border border-slate-300 rounded-lg p-3 space-y-2">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+                  <span class="font-extrabold text-brandNavy text-xs">نمونه آب اول</span>
+                  <div class="flex items-center gap-1 text-[10px]">
+                    <span class="text-slate-500">کد کور:</span>
+                    <input type="text" class="sheet-input w-14 text-center font-bold" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[10px]">
+                  <div class="bg-slate-50 p-1.5 rounded border border-slate-200 text-center">
+                    <div class="text-slate-500 text-[9px]">TDS (ppm)</div>
+                    <input type="text" class="cell-input font-bold" />
+                  </div>
+                  <div class="bg-slate-50 p-1.5 rounded border border-slate-200 text-center">
+                    <div class="text-slate-500 text-[9px]">سختی کل</div>
+                    <input type="text" class="cell-input font-bold" />
+                  </div>
+                  <div class="bg-amber-50 p-1.5 rounded border border-amber-300 text-center">
+                    <div class="text-amber-800 font-bold text-[9px]">قلیائیت</div>
+                    <input type="text" class="cell-input font-bold" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Water 2 -->
+              <div class="bg-white border border-slate-300 rounded-lg p-3 space-y-2">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+                  <span class="font-extrabold text-brandNavy text-xs">نمونه آب دوم</span>
+                  <div class="flex items-center gap-1 text-[10px]">
+                    <span class="text-slate-500">کد کور:</span>
+                    <input type="text" class="sheet-input w-14 text-center font-bold" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[10px]">
+                  <div class="bg-slate-50 p-1.5 rounded border border-slate-200 text-center">
+                    <div class="text-slate-500 text-[9px]">TDS (ppm)</div>
+                    <input type="text" class="cell-input font-bold" />
+                  </div>
+                  <div class="bg-slate-50 p-1.5 rounded border border-slate-200 text-center">
+                    <div class="text-slate-500 text-[9px]">سختی کل</div>
+                    <input type="text" class="cell-input font-bold" />
+                  </div>
+                  <div class="bg-amber-50 p-1.5 rounded border border-amber-300 text-center">
+                    <div class="text-amber-800 font-bold text-[9px]">قلیائیت</div>
+                    <input type="text" class="cell-input font-bold" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hypothesis & Blind Result -->
+            <div class="space-y-2.5 text-[10.5px]">
+              <div>
+                <div class="font-bold text-brandNavy mb-1">فرضیه حسی (پیش از چشیدن بنویسید):</div>
+                <div class="text-[9.5px] text-slate-500 mb-1">با توجه به تفاوت قلیائیت دو آب، پیش‌بینی می‌کنید تیزی اسیدیته و شفافیت طعم در کدام نمونه کمتر یا بیشتر احساس شود؟</div>
+                <textarea rows="2" class="sheet-textarea"></textarea>
+              </div>
+              <div>
+                <div class="font-bold text-brandNavy mb-1">نتیجه چشیدن کور و تطبیق با فرضیه (مقایسه اسیدیته، شیرینی، تعادل و پس‌مزه):</div>
+                <textarea rows="3" class="sheet-textarea"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
+          <span>اسلایدهای ۳۹ تا ۴۱ — سختی و قلیائیت بر حسب میلی‌گرم در لیتر معادل کربنات کلسیم (ppm CaCO₃) ثبت می‌شوند.</span>
+          <span class="font-bold text-brandNavy">صفحه ۳ از ۷</span>
+        </footer>
+      </article>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- DATASHEET 4: BLIND SENSORY EVALUATION - CVA (SESSION 2 / CH 6 - SLIDES 42-48) -->
+    <!-- ========================================================================= -->
+    <section id="sheet-4" class="sheet-container">
+      <div class="no-print flex justify-between items-center mb-1.5 px-1">
+        <span class="text-xs font-bold text-slate-600">صفحه ۴ از ۷ — دیتاشیت ۴</span>
+        <button type="button" onclick="printSingleSheet('sheet-4')" class="text-[11px] font-bold text-brandNavy bg-white hover:bg-brandGoldSoft border border-slate-300 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer">
+          چاپ فقط همین برگه (A4)
+        </button>
+      </div>
+
+      <article class="a4-sheet">
+        <div class="flex flex-col gap-2.5">
+          <!-- Header Banner -->
+          <div class="bg-brandNavy text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-brandGold">
+            <div>
+              <div class="flex items-center gap-2 text-[10px] text-brandGold font-semibold mb-0.5">
+                <span class="academy-label">دوره تخصصی مهارت‌های باریستا (سطح ۲)</span>
+                <span>•</span>
+                <span>جلسه دوم / فصل ۶: ارزیابی حسی تخصصی اسپرسو</span>
+              </div>
+              <h2 class="text-base font-extrabold tracking-tight">
+                دیتاشیت ۴: فرم ارزیابی حسی کور دو اسپرسو (تفکیک توصیف و قضاوت — چارچوب CVA)
+              </h2>
+            </div>
+            <div class="bg-brandGold text-brandNavyDark rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
+              <div class="text-[9px] font-bold">کد برگه</div>
+              <div class="text-sm font-black">DS-04</div>
+            </div>
+          </div>
+
+          <!-- Evaluator & Menu Target -->
+          <div class="grid grid-cols-12 gap-2.5 border border-slate-300 rounded-lg p-2 bg-slate-50/70 text-[10.5px]">
+            <div class="col-span-4 flex items-center gap-1">
+              <span class="font-bold text-slate-600 whitespace-nowrap">نام ارزیاب:</span>
+              <input type="text" class="sheet-input" />
+            </div>
+            <div class="col-span-3 flex items-center gap-1">
+              <span class="font-bold text-slate-600 whitespace-nowrap">تاریخ:</span>
+              <input type="text" class="sheet-input" />
+            </div>
+            <div class="col-span-5 flex items-center gap-1">
+              <span class="font-bold text-brandNavy whitespace-nowrap">هدف منو:</span>
+              <input type="text" class="sheet-input" placeholder="مثلاً اسپرسوی میوه‌ای / شیرین و متعادل..." />
+            </div>
+          </div>
+
+          <!-- Visual 0-15 Intensity Scale Ruler (Like Slide 48) -->
+          <div class="bg-brandGoldSoft border border-amber-300 rounded-lg px-3 py-2 flex flex-col gap-1">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-extrabold text-brandNavy">مقیاس شدت حسی (۰ تا ۱۵):</span>
+              <span class="text-slate-700">شات را هم بزنید • در دمای نزدیک بچشید • بین نمونه‌ها آب ساده بنوشید • <strong class="text-brandNavy">برگه فردی پیش از بحث گروه تحویل شود.</strong></span>
+            </div>
+            <div class="relative pt-1 pb-0.5" dir="ltr">
+              <div class="h-2 w-full rounded-full bg-gradient-to-r from-slate-200 via-amber-300 to-brandNavy"></div>
+              <div class="flex justify-between text-[9px] font-bold text-brandNavy mt-1">
+                <span>0 (حس نشد)</span>
+                <span>5 (ضعیف تا متوسط)</span>
+                <span>10 (متوسط تا قوی)</span>
+                <span>15 (بسیار شدید)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section A: Descriptive Evaluation (NO QUALITY JUDGMENT) -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-[11px] font-extrabold text-brandNavy">بخش الف: توصیف و شدت حسی (بدون قضاوت خوب یا بد)</h3>
+              <span class="text-[9px] text-slate-500">شدت هر ویژگی را از ۰ تا ۱۵ ثبت و توصیف کیفی را جدا بنویسید.</span>
+            </div>
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 26%;">مرحله و ویژگی حسی</th>
+                  <th style="width: 37%;">
+                    نمونه اول — کد ۳ رقمی:
+                    <input type="text" class="bg-white/90 text-brandNavyDark font-black rounded px-1.5 py-0.5 w-16 text-center text-[10.5px] outline-none mr-1" placeholder="---" />
+                  </th>
+                  <th style="width: 37%;">
+                    نمونه دوم — کد ۳ رقمی:
+                    <input type="text" class="bg-brandGold text-brandNavyDark font-black rounded px-1.5 py-0.5 w-16 text-center text-[10.5px] outline-none mr-1" placeholder="---" />
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold text-brandNavy bg-slate-50">
+                    ۱. پیش از نوشیدن (عطر و بو)
+                    <div class="font-normal text-[9px] text-slate-500">دو توصیف عطری مشخص</div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-1 mb-0.5"><span class="text-[9px] text-slate-400">۱)</span><input type="text" class="sheet-input" /></div>
+                    <div class="flex items-center gap-1"><span class="text-[9px] text-slate-400">۲)</span><input type="text" class="sheet-input" /></div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-1 mb-0.5"><span class="text-[9px] text-slate-400">۱)</span><input type="text" class="sheet-input" /></div>
+                    <div class="flex items-center gap-1"><span class="text-[9px] text-slate-400">۲)</span><input type="text" class="sheet-input" /></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy bg-slate-50">
+                    ۲. اسیدیته (ترشی)
+                    <div class="font-normal text-[9px] text-slate-500">شدت ۰–۱۵ جدا از خوشایندی</div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9.5px] font-bold bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 whitespace-nowrap">شدت: <input type="text" class="w-7 text-center bg-transparent outline-none font-black" /> / ۱۵</span>
+                      <input type="text" class="sheet-input" placeholder="توصیف (مثلاً مرکباتی)..." />
+                    </div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9.5px] font-bold bg-amber-50 border border-amber-300 rounded px-1.5 py-0.5 whitespace-nowrap">شدت: <input type="text" class="w-7 text-center bg-transparent outline-none font-black" /> / ۱۵</span>
+                      <input type="text" class="sheet-input" placeholder="توصیف (مثلاً مرکباتی)..." />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy bg-slate-50">
+                    ۳. شیرینی
+                    <div class="font-normal text-[9px] text-slate-500">شدت ۰–۱۵ + یادآور طعمی</div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9.5px] font-bold bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 whitespace-nowrap">شدت: <input type="text" class="w-7 text-center bg-transparent outline-none font-black" /> / ۱۵</span>
+                      <input type="text" class="sheet-input" placeholder="مثلاً شکر قهوه‌ای / کارامل..." />
+                    </div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9.5px] font-bold bg-amber-50 border border-amber-300 rounded px-1.5 py-0.5 whitespace-nowrap">شدت: <input type="text" class="w-7 text-center bg-transparent outline-none font-black" /> / ۱۵</span>
+                      <input type="text" class="sheet-input" placeholder="مثلاً شکر قهوه‌ای / کارامل..." />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy bg-slate-50">
+                    ۴. تلخی
+                    <div class="font-normal text-[9px] text-slate-500">شدت ۰–۱۵ + زمان ظهور و ماندگاری</div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9.5px] font-bold bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 whitespace-nowrap">شدت: <input type="text" class="w-7 text-center bg-transparent outline-none font-black" /> / ۱۵</span>
+                      <input type="text" class="sheet-input" placeholder="مثلاً کاکائو / ماندگاری..." />
+                    </div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9.5px] font-bold bg-amber-50 border border-amber-300 rounded px-1.5 py-0.5 whitespace-nowrap">شدت: <input type="text" class="w-7 text-center bg-transparent outline-none font-black" /> / ۱۵</span>
+                      <input type="text" class="sheet-input" placeholder="مثلاً کاکائو / ماندگاری..." />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy bg-slate-50">
+                    ۵. تن‌واری (وزن روی زبان)
+                    <div class="font-normal text-[9px] text-slate-500">شدت ۰–۱۵ (سبک / متوسط / سنگین)</div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9.5px] font-bold bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 whitespace-nowrap">شدت: <input type="text" class="w-7 text-center bg-transparent outline-none font-black" /> / ۱۵</span>
+                      <input type="text" class="sheet-input" placeholder="سبک / متوسط / سنگین" />
+                    </div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[9.5px] font-bold bg-amber-50 border border-amber-300 rounded px-1.5 py-0.5 whitespace-nowrap">شدت: <input type="text" class="w-7 text-center bg-transparent outline-none font-black" /> / ۱۵</span>
+                      <input type="text" class="sheet-input" placeholder="سبک / متوسط / سنگین" />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy bg-slate-50">
+                    ۶. کیفیت سطح و گسی
+                    <div class="font-normal text-[9px] text-slate-500">ابریشمی/خامه‌ای/زبر + خشکی جدا از تلخی</div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-1 mb-0.5"><span class="text-[9px] text-slate-500 whitespace-nowrap">بافت:</span><input type="text" class="sheet-input" /></div>
+                    <div class="flex items-center gap-1"><span class="text-[9px] text-slate-500 whitespace-nowrap">گسی/خشکی:</span><input type="text" class="sheet-input" /></div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-1 mb-0.5"><span class="text-[9px] text-slate-500 whitespace-nowrap">بافت:</span><input type="text" class="sheet-input" /></div>
+                    <div class="flex items-center gap-1"><span class="text-[9px] text-slate-500 whitespace-nowrap">گسی/خشکی:</span><input type="text" class="sheet-input" /></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy bg-slate-50">
+                    ۷. پس‌مزه و بازدم بینی
+                    <div class="font-normal text-[9px] text-slate-500">۱ ویژگی پس‌مزه + مدت ماندگاری</div>
+                  </td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy bg-slate-50">
+                    ۸. چشیدن دوم (دمای خنک‌تر)
+                    <div class="font-normal text-[9px] text-slate-500">تغییر رایحه، اسیدیته و خشکی</div>
+                  </td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Section B: Quality / Affective Judgment for Menu (Separated) -->
+          <div class="border-2 border-brandGold rounded-xl p-3 bg-amber-50/40 space-y-2 text-[10px]">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-extrabold text-brandNavy">بخش ب: قضاوت درباره کیفیت و انتخاب برای منو (کاملاً جدا از توصیف)</h3>
+              <span class="text-[9px] text-amber-800 font-semibold">ابتدا هدف منو را مدنظر قرار دهید</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="font-bold text-slate-700 mb-0.5">ارزیابی کیفیت نمونه اول برای منو:</div>
+                <textarea rows="2" class="sheet-textarea bg-white"></textarea>
+              </div>
+              <div>
+                <div class="font-bold text-slate-700 mb-0.5">ارزیابی کیفیت نمونه دوم برای منو:</div>
+                <textarea rows="2" class="sheet-textarea bg-white"></textarea>
+              </div>
+            </div>
+            <div class="pt-1 border-t border-amber-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3 font-extrabold text-brandNavy">
+                <span>نمونه مناسب‌تر برای سرو:</span>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> نمونه اول</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="print-checkbox" /> نمونه دوم</label>
+              </div>
+              <div class="flex items-center gap-1.5 flex-1 min-w-[220px]">
+                <span class="font-bold whitespace-nowrap text-slate-700">دلیل انتخاب:</span>
+                <input type="text" class="sheet-input" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
+          <span>این فرم برای تمرین کلاس در چارچوب تفکیک توصیف/قضاوت CVA تنظیم شده و با فرم رسمی کاپینگ تفاوت دارد.</span>
+          <span class="font-bold text-brandNavy">صفحه ۴ از ۷</span>
+        </footer>
+      </article>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- DATASHEET 5: TRIANGULATION & TROUBLESHOOTING (SESSION 2 / CH 7 - SLIDES 49-51) -->
+    <!-- ========================================================================= -->
+    <section id="sheet-5" class="sheet-container">
+      <div class="no-print flex justify-between items-center mb-1.5 px-1">
+        <span class="text-xs font-bold text-slate-600">صفحه ۵ از ۷ — دیتاشیت ۵</span>
+        <button type="button" onclick="printSingleSheet('sheet-5')" class="text-[11px] font-bold text-brandNavy bg-white hover:bg-brandGoldSoft border border-slate-300 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer">
+          چاپ فقط همین برگه (A4)
+        </button>
+      </div>
+
+      <article class="a4-sheet">
+        <div class="flex flex-col gap-3">
+          <!-- Header Banner -->
+          <div class="bg-brandNavy text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-brandGold">
+            <div>
+              <div class="flex items-center gap-2 text-[10px] text-brandGold font-semibold mb-0.5">
+                <span class="academy-label">دوره تخصصی مهارت‌های باریستا (سطح ۲)</span>
+                <span>•</span>
+                <span>جلسه دوم / فصل ۷: تشریح شات و عیب‌یابی حسی</span>
+              </div>
+              <h2 class="text-base font-extrabold tracking-tight">
+                دیتاشیت ۵: آزمون مثلثی (Triangulation) و فرم عیب‌یابی خارج از رسپی
+              </h2>
+            </div>
+            <div class="bg-brandGold text-brandNavyDark rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
+              <div class="text-[9px] font-bold">کد برگه</div>
+              <div class="text-sm font-black">DS-05</div>
+            </div>
+          </div>
+
+          <!-- PART 1: TRIANGULATION TEST -->
+          <div class="border border-slate-300 rounded-xl p-3 bg-slate-50/50 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[12px] font-extrabold text-brandNavy flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-brandGold inline-block"></span>
+                بخش ۱: آزمون مثلثی برای تشخیص تفاوت
+              </h3>
+              <div class="flex items-center gap-3 text-[10px]">
+                <div class="flex items-center gap-1"><span class="text-slate-600 font-bold">نام ارزیاب:</span><input type="text" class="sheet-input w-28" /></div>
+                <div class="flex items-center gap-1"><span class="text-slate-600 font-bold">تاریخ:</span><input type="text" class="sheet-input w-20" /></div>
+              </div>
+            </div>
+
+            <!-- Instruction + 1/3 Chance Badge -->
+            <div class="grid grid-cols-12 gap-2.5 items-center">
+              <div class="col-span-9 bg-brandGoldSoft border-r-4 border-brandGold rounded-lg px-3 py-1.5 text-[10px] text-brandNavy leading-relaxed">
+                <strong>دستورالعمل:</strong> دو فنجان از یک رسپی و فنجان سوم از رسپی دیگر است. از <strong>چپ به راست</strong> بچشید. به جای انتخاب فنجان محبوب، فقط <strong>نمونه‌ای را پیدا کنید که با دو فنجان دیگر فرق دارد</strong>.
+              </div>
+              <div class="col-span-3 bg-brandNavy text-white rounded-lg px-2.5 py-1.5 text-center">
+                <div class="text-sm font-black text-brandGold leading-tight">۱ از ۳</div>
+                <div class="text-[8.5px] text-slate-300">احتمال پاسخ درست با حدس</div>
+              </div>
+            </div>
+
+            <!-- Visual 3-Cup Cards for Round 1 & Round 2 -->
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Round 1 -->
+              <div class="bg-white border border-slate-300 rounded-lg p-2.5 space-y-2">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                  <span class="font-extrabold text-brandNavy text-[11px]">راند اول آزمون</span>
+                  <div class="flex items-center gap-2 text-[9.5px]">
+                    <span>نتیجه:</span>
+                    <label class="inline-flex items-center gap-0.5"><input type="checkbox" class="print-checkbox" /> صحیح</label>
+                    <label class="inline-flex items-center gap-0.5"><input type="checkbox" class="print-checkbox" /> نادرست</label>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center" dir="ltr">
+                  <div class="border border-slate-200 rounded-lg p-1.5 bg-slate-50">
+                    <div class="text-[8.5px] text-slate-500">چپ (۱)</div>
+                    <input type="text" class="cell-input font-black text-brandNavy text-xs" placeholder="کد" />
+                    <label class="text-[8.5px] flex items-center justify-center gap-1 mt-0.5 cursor-pointer" dir="rtl"><input type="checkbox" class="print-checkbox" /> متفاوت</label>
+                  </div>
+                  <div class="border border-slate-200 rounded-lg p-1.5 bg-slate-50">
+                    <div class="text-[8.5px] text-slate-500">وسط (۲)</div>
+                    <input type="text" class="cell-input font-black text-brandNavy text-xs" placeholder="کد" />
+                    <label class="text-[8.5px] flex items-center justify-center gap-1 mt-0.5 cursor-pointer" dir="rtl"><input type="checkbox" class="print-checkbox" /> متفاوت</label>
+                  </div>
+                  <div class="border border-slate-200 rounded-lg p-1.5 bg-slate-50">
+                    <div class="text-[8.5px] text-slate-500">راست (۳)</div>
+                    <input type="text" class="cell-input font-black text-brandNavy text-xs" placeholder="کد" />
+                    <label class="text-[8.5px] flex items-center justify-center gap-1 mt-0.5 cursor-pointer" dir="rtl"><input type="checkbox" class="print-checkbox" /> متفاوت</label>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 text-[9.5px]">
+                  <span class="font-bold text-slate-600 whitespace-nowrap">نشانه حسی تفاوت:</span>
+                  <input type="text" class="sheet-input" placeholder="عطر / اسیدیته / بافت..." />
+                </div>
+              </div>
+
+              <!-- Round 2 -->
+              <div class="bg-white border border-slate-300 rounded-lg p-2.5 space-y-2">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                  <span class="font-extrabold text-brandNavy text-[11px]">راند دوم آزمون</span>
+                  <div class="flex items-center gap-2 text-[9.5px]">
+                    <span>نتیجه:</span>
+                    <label class="inline-flex items-center gap-0.5"><input type="checkbox" class="print-checkbox" /> صحیح</label>
+                    <label class="inline-flex items-center gap-0.5"><input type="checkbox" class="print-checkbox" /> نادرست</label>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center" dir="ltr">
+                  <div class="border border-slate-200 rounded-lg p-1.5 bg-slate-50">
+                    <div class="text-[8.5px] text-slate-500">چپ (۱)</div>
+                    <input type="text" class="cell-input font-black text-brandNavy text-xs" placeholder="کد" />
+                    <label class="text-[8.5px] flex items-center justify-center gap-1 mt-0.5 cursor-pointer" dir="rtl"><input type="checkbox" class="print-checkbox" /> متفاوت</label>
+                  </div>
+                  <div class="border border-slate-200 rounded-lg p-1.5 bg-slate-50">
+                    <div class="text-[8.5px] text-slate-500">وسط (۲)</div>
+                    <input type="text" class="cell-input font-black text-brandNavy text-xs" placeholder="کد" />
+                    <label class="text-[8.5px] flex items-center justify-center gap-1 mt-0.5 cursor-pointer" dir="rtl"><input type="checkbox" class="print-checkbox" /> متفاوت</label>
+                  </div>
+                  <div class="border border-slate-200 rounded-lg p-1.5 bg-slate-50">
+                    <div class="text-[8.5px] text-slate-500">راست (۳)</div>
+                    <input type="text" class="cell-input font-black text-brandNavy text-xs" placeholder="کد" />
+                    <label class="text-[8.5px] flex items-center justify-center gap-1 mt-0.5 cursor-pointer" dir="rtl"><input type="checkbox" class="print-checkbox" /> متفاوت</label>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 text-[9.5px]">
+                  <span class="font-bold text-slate-600 whitespace-nowrap">نشانه حسی تفاوت:</span>
+                  <input type="text" class="sheet-input" placeholder="عطر / اسیدیته / بافت..." />
+                </div>
+              </div>
+            </div>
+
+            <!-- Post-test Preference Comparison -->
+            <div class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-[10px]">
+              <div class="font-bold text-brandNavy mb-0.5">مقایسه ترجیحی پس از بازگشایی کدها (تشخیص تفاوت را جدا از ترجیح بسنجید):</div>
+              <input type="text" class="sheet-input" placeholder="پس از چشیدن مجدد هر دو رسپی بدون کدگذاری قبلی، کدام گزینه برای منو انتخاب شد و چرا؟" />
+            </div>
+          </div>
+
+          <!-- PART 2: OUT-OF-RECIPE TROUBLESHOOTING -->
+          <div class="border-2 border-brandNavy rounded-xl p-3 bg-white space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[12px] font-extrabold text-brandNavy flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-brandNavy inline-block"></span>
+                بخش ۲: چک‌لیست و گزارش عیب‌یابی علت‌های خارج از رسپی
+              </h3>
+              <span class="text-[9.5px] text-slate-500">هنگامی که یک طعم نامطلوب با چند رسپی تکرار می‌شود</span>
+            </div>
+
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 19%;">محل احتمالی ایراد</th>
+                  <th style="width: 38%;">نشانه کلیدی در بار (اسلاید ۴۹)</th>
+                  <th style="width: 43%;">اقدام بررسی و نتیجه مشاهده‌شده</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold text-brandNavy">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="print-checkbox" /> تجهیزات</label>
+                  </td>
+                  <td class="text-[9.5px]">طعم کهنه یا سوخته فقط در یک گروپ دیده می‌شود ← بررسی نظافت و عملکرد همان گروپ</td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="print-checkbox" /> آب</label>
+                  </td>
+                  <td class="text-[9.5px]">چند قهوه هم‌زمان تخت شده‌اند ← سنجش آب ورودی، قلیائیت و تاریخ تعویض فیلتر با گزارش قبلی</td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="print-checkbox" /> دانه و برشته‌کاری</label>
+                  </td>
+                  <td class="text-[9.5px]">تداوم ایراد در دم‌آوری نمونه محموله با روش مستقل ← مقایسه با برشته‌کار</td>
+                  <td><input type="text" class="cell-input text-right-input" /></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Formal Defect Report Card -->
+            <div class="bg-brandPaper border border-slate-300 rounded-lg p-2.5 space-y-2 text-[10px]">
+              <div class="font-extrabold text-brandNavy text-[10.5px]">فرم رسمی ثبت گزارش ایراد (برای ارسال به تیم فنی یا برشته‌کار)</div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="flex items-center gap-1"><span class="font-semibold text-slate-600 whitespace-nowrap">نمونه مرجع:</span><input type="text" class="sheet-input" /></div>
+                <div class="flex items-center gap-1"><span class="font-semibold text-slate-600 whitespace-nowrap">تاریخ محموله/رُست:</span><input type="text" class="sheet-input" /></div>
+                <div class="flex items-center gap-1"><span class="font-semibold text-slate-600 whitespace-nowrap">شرایط آزمون:</span><input type="text" class="sheet-input" /></div>
+              </div>
+              <div>
+                <div class="font-semibold text-slate-700 mb-0.5">توصیف حسی دقیق ایراد و جمع‌بندی نهایی:</div>
+                <textarea rows="2" class="sheet-textarea"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
+          <span>اسلایدهای ۴۹ تا ۵۱ — برای گزارش ایراد، همیشه نمونه مرجع، تاریخ محموله، شرایط آزمون و توصیف حسی را کنار هم ثبت کنید.</span>
+          <span class="font-bold text-brandNavy">صفحه ۵ از ۷</span>
+        </footer>
+      </article>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- DATASHEET 6: MORNING CALIBRATION & TOLERANCE (SESSION 2 / CH 8 - SLIDES 52-54) -->
+    <!-- ========================================================================= -->
+    <section id="sheet-6" class="sheet-container">
+      <div class="no-print flex justify-between items-center mb-1.5 px-1">
+        <span class="text-xs font-bold text-slate-600">صفحه ۶ از ۷ — دیتاشیت ۶</span>
+        <button type="button" onclick="printSingleSheet('sheet-6')" class="text-[11px] font-bold text-brandNavy bg-white hover:bg-brandGoldSoft border border-slate-300 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer">
+          چاپ فقط همین برگه (A4)
+        </button>
+      </div>
+
+      <article class="a4-sheet">
+        <div class="flex flex-col gap-2.5">
+          <!-- Header Banner -->
+          <div class="bg-brandNavy text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-brandGold">
+            <div>
+              <div class="flex items-center gap-2 text-[10px] text-brandGold font-semibold mb-0.5">
+                <span class="academy-label">دوره تخصصی مهارت‌های باریستا (سطح ۲)</span>
+                <span>•</span>
+                <span>جلسه دوم / فصل ۸: کالیبراسیون حرفه‌ای اسپرسو</span>
+              </div>
+              <h2 class="text-base font-extrabold tracking-tight">
+                دیتاشیت ۶: برگه کالیبراسیون صبح‌گاهی و دامنه پذیرش رسپی (Tolerance)
+              </h2>
+            </div>
+            <div class="bg-brandGold text-brandNavyDark rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
+              <div class="text-[9px] font-bold">کد برگه</div>
+              <div class="text-sm font-black">DS-06</div>
+            </div>
+          </div>
+
+          <!-- Shift Meta -->
+          <div class="grid grid-cols-4 gap-2.5 border border-slate-300 rounded-lg p-2 bg-slate-50/70 text-[10px]">
+            <div class="flex items-center gap-1"><span class="font-bold text-slate-600 whitespace-nowrap">باریستا:</span><input type="text" class="sheet-input" /></div>
+            <div class="flex items-center gap-1"><span class="font-bold text-slate-600 whitespace-nowrap">تاریخ و شیفت:</span><input type="text" class="sheet-input" /></div>
+            <div class="flex items-center gap-1"><span class="font-bold text-slate-600 whitespace-nowrap">قهوه:</span><input type="text" class="sheet-input" /></div>
+            <div class="flex items-center gap-1"><span class="font-bold text-slate-600 whitespace-nowrap">آسیاب / گروپ:</span><input type="text" class="sheet-input" /></div>
+          </div>
+
+          <!-- Section 1: Yesterday's Ref & Tolerance Table -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-[11px] font-extrabold text-brandNavy">۱. مرجع تأییدشده دیروز و دامنه پذیرش توافقی تیم</h3>
+              <span class="text-[9px] text-slate-500">اگر طعم و اعداد داخل دامنه پذیرش اند، دلیلی برای تغییر آسیاب وجود ندارد.</span>
+            </div>
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 22%;">متغیر رسپی</th>
+                  <th style="width: 18%;">مرجع دیروز</th>
+                  <th style="width: 16%;">هدف امروز</th>
+                  <th style="width: 24%;">دامنه پذیرش (قابل ویرایش)</th>
+                  <th style="width: 20%;">بازه مرجع کلاس (اسلاید ۵۴)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold text-brandNavy">درجه آسیاب</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" placeholder="—" /></td>
+                  <td class="text-center text-slate-500 text-[9.5px]">ثابت در شرایط پایدار</td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">دوز خشک (گرم)</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" placeholder="۱۸" /></td>
+                  <td><input type="text" class="cell-input" placeholder="۱۷٫۸ تا ۱۸٫۲" /></td>
+                  <td class="text-center font-semibold text-[9.5px]">۱۷٫۸ — <strong class="text-brandNavy">۱۸</strong> — ۱۸٫۲ g</td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">وزن خروجی (گرم)</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" placeholder="۴۰" /></td>
+                  <td><input type="text" class="cell-input" placeholder="۳۹ تا ۴۱" /></td>
+                  <td class="text-center font-semibold text-[9.5px]">۳۹ — <strong class="text-brandNavy">۴۰</strong> — ۴۱ g</td>
+                </tr>
+                <tr>
+                  <td class="font-bold text-brandNavy">زمان از شروع پمپ (ثانیه)</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" placeholder="۲۸" /></td>
+                  <td><input type="text" class="cell-input" placeholder="۲۵ تا ۳۱" /></td>
+                  <td class="text-center font-semibold text-[9.5px]">۲۵ — <strong class="text-brandNavy">۲۸</strong> — ۳۱ s</td>
+                </tr>
+                <tr class="bg-amber-50/70">
+                  <td class="font-bold text-brandNavy">هدف حسی منو</td>
+                  <td colspan="4"><input type="text" class="cell-input text-right-input" placeholder="نمونه: شیرینی مشخص، تن‌واری متوسط، پایان تمیز بدون خشکی آزاردهنده" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Decision Guide Flowchart + Sour/Bitter Correction Levers (Slides 53 & 33) -->
+          <div class="grid grid-cols-12 gap-2.5">
+            <!-- Flowchart (Slide 53) -->
+            <div class="col-span-7 border border-slate-300 rounded-lg p-2 bg-slate-50">
+              <div class="text-[10px] font-extrabold text-brandNavy mb-1.5">راهنمای تصمیم‌گیری سریع در شات بعدی (اسلاید ۵۳)</div>
+              <div class="flex items-center justify-between gap-1 text-[9px] text-center">
+                <div class="bg-brandNavy text-white rounded-md p-1.5 flex-1">
+                  <div class="font-bold">۱) وزن و جریان تکرار می‌شوند؟</div>
+                  <div class="mt-1 bg-red-100 text-red-900 rounded px-1 py-0.5 font-semibold">خیر ← بستر و دوز را بازبینی کنید</div>
+                </div>
+                <div class="font-black text-brandNavy text-xs">←</div>
+                <div class="bg-brandNavy text-white rounded-md p-1.5 flex-1">
+                  <div class="font-bold">۲) طعم مطابق هدف است؟</div>
+                  <div class="mt-1 bg-amber-100 text-amber-900 rounded px-1 py-0.5 font-semibold">خیر ← نسبت/یک اهرم را اصلاح کنید</div>
+                </div>
+                <div class="font-black text-brandNavy text-xs">←</div>
+                <div class="bg-brandGold text-brandNavyDark rounded-md p-1.5 w-20 font-extrabold">
+                  بله!
+                  <div class="text-[8.5px] font-bold mt-0.5">رسپی را تکرار و ثبت کنید</div>
+                </div>
+              </div>
+              <div class="text-[8.5px] text-slate-600 mt-1">
+                * اگر جریان در چند تکرار ثابت اما بیش از حد تند یا کند بود، درجه آسیاب را بررسی کنید.
+              </div>
+            </div>
+
+            <!-- Correction Levers (Slide 33) -->
+            <div class="col-span-5 bg-brandGoldSoft border border-amber-300 rounded-lg p-2 text-[9px] space-y-1">
+              <div class="font-extrabold text-brandNavy text-[10px]">اهرم‌های اصلاح طعم (هر بار فقط ۱ متغیر!)</div>
+              <div>
+                <span class="font-extrabold text-amber-900">ترشی کمتر:</span>
+                نسبت بلندتر • زمان بیشتر (آسیاب ریزتر) • دمای بالاتر • پیش‌خیساندن طولانی‌تر
+              </div>
+              <div class="border-t border-amber-200 pt-1">
+                <span class="font-extrabold text-brandNavy">تلخی کمتر:</span>
+                نسبت کوتاه‌تر • زمان کمتر (آسیاب درشت‌تر) • دمای پایین‌تر • فشار کاهشی
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Morning Dial-in Execution Table -->
+          <div>
+            <h3 class="text-[11px] font-extrabold text-brandNavy mb-1">۲. جدول اجرای کالیبراسیون صبح‌گاهی (ثبت پیش‌بینی پیش از هر تغییر)</h3>
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 14%;">مرحله</th>
+                  <th style="width: 8%;">درجه<br/>آسیاب</th>
+                  <th style="width: 7%;">دوز<br/>(g)</th>
+                  <th style="width: 8%;">خروجی<br/>(g)</th>
+                  <th style="width: 7%;">زمان<br/>(s)</th>
+                  <th style="width: 28%;">مشاهده جریان و توصیف حسی فنجان</th>
+                  <th style="width: 28%;">تک‌تغییر بعدی و <u>نتیجه مورد انتظار</u></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="height: 36px;">
+                  <td class="font-bold text-brandNavy">شات ۱<div class="text-[8.5px] font-normal text-slate-500">اجرای مرجع</div></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><textarea rows="2" class="cell-input text-right-input"></textarea></td>
+                  <td><textarea rows="2" class="cell-input text-right-input"></textarea></td>
+                </tr>
+                <tr style="height: 36px;">
+                  <td class="font-bold text-brandNavy">شات ۲<div class="text-[8.5px] font-normal text-slate-500">اصلاح ۱</div></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><textarea rows="2" class="cell-input text-right-input"></textarea></td>
+                  <td><textarea rows="2" class="cell-input text-right-input"></textarea></td>
+                </tr>
+                <tr style="height: 36px;">
+                  <td class="font-bold text-brandNavy">شات ۳<div class="text-[8.5px] font-normal text-slate-500">اصلاح ۲</div></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><textarea rows="2" class="cell-input text-right-input"></textarea></td>
+                  <td><textarea rows="2" class="cell-input text-right-input"></textarea></td>
+                </tr>
+                <tr style="height: 36px;">
+                  <td class="font-bold text-brandNavy">شات ۴<div class="text-[8.5px] font-normal text-slate-500">اصلاح ۳ (اختیاری)</div></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><textarea rows="2" class="cell-input text-right-input"></textarea></td>
+                  <td><textarea rows="2" class="cell-input text-right-input"></textarea></td>
+                </tr>
+                <tr class="bg-amber-50" style="height: 36px;">
+                  <td class="font-extrabold text-brandNavy">شات تأیید ★<div class="text-[8.5px] font-normal text-amber-800">تکرار منتخب</div></td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td><input type="text" class="cell-input font-bold" /></td>
+                  <td><textarea rows="2" class="cell-input text-right-input"></textarea></td>
+                  <td class="text-center font-bold text-brandNavy text-[10px]">
+                    تأیید شد؟
+                    <div class="mt-1 flex justify-center gap-3">
+                      <label class="inline-flex items-center gap-1"><input type="checkbox" class="print-checkbox" /> بله</label>
+                      <label class="inline-flex items-center gap-1"><input type="checkbox" class="print-checkbox" /> خیر</label>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Team Handoff Box -->
+          <div class="border-2 border-brandNavy rounded-lg p-2.5 bg-brandPaper text-[10px]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-brandNavy">یادداشت تحویل به تیم بار (تغییر انجام‌شده و شرایط پذیرش امروز):</span>
+              <span class="text-[9px] text-slate-500">امضا / تأیید سرپرست بار: ........................</span>
+            </div>
+            <textarea rows="2" class="sheet-textarea"></textarea>
+          </div>
+        </div>
+
+        <footer class="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
+          <span>اسلایدهای ۵۲ تا ۵۴ و ۳۳ — تنظیم صبح‌گاهی را همیشه با طعم هدف و خواندن مرجع دیروز آغاز کنید.</span>
+          <span class="font-bold text-brandNavy">صفحه ۶ از ۷</span>
+        </footer>
+      </article>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- DATASHEET 7: 5-SHOT CALIBRATION CHALLENGE (SESSION 2 / CH 8 - SLIDE 55)  -->
+    <!-- ========================================================================= -->
+    <section id="sheet-7" class="sheet-container">
+      <div class="no-print flex justify-between items-center mb-1.5 px-1">
+        <span class="text-xs font-bold text-slate-600">صفحه ۷ از ۷ — دیتاشیت ۷</span>
+        <button type="button" onclick="printSingleSheet('sheet-7')" class="text-[11px] font-bold text-brandNavy bg-white hover:bg-brandGoldSoft border border-slate-300 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer">
+          چاپ فقط همین برگه (A4)
+        </button>
+      </div>
+
+      <article class="a4-sheet">
+        <div class="flex flex-col gap-3">
+          <!-- Header Banner -->
+          <div class="bg-brandNavy text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-brandGold">
+            <div>
+              <div class="flex items-center gap-2 text-[10px] text-brandGold font-semibold mb-0.5">
+                <span class="academy-label">دوره تخصصی مهارت‌های باریستا (سطح ۲)</span>
+                <span>•</span>
+                <span>جلسه دوم / فصل ۸: ارزیابی عملی پایانی</span>
+              </div>
+              <h2 class="text-base font-extrabold tracking-tight">
+                دیتاشیت ۷: چالش کالیبراسیون در پنج شات (ارزیابی گروهی)
+              </h2>
+            </div>
+            <div class="bg-brandGold text-brandNavyDark rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
+              <div class="text-[9px] font-bold">سقف شات</div>
+              <div class="text-sm font-black">۵ شات</div>
+            </div>
+          </div>
+
+          <!-- Group Info -->
+          <div class="border border-slate-300 rounded-lg p-2.5 bg-slate-50/70 grid grid-cols-12 gap-2.5 text-[10.5px]">
+            <div class="col-span-6 flex items-center gap-1">
+              <span class="font-bold text-slate-600 whitespace-nowrap">اعضای گروه:</span>
+              <input type="text" class="sheet-input" />
+            </div>
+            <div class="col-span-3 flex items-center gap-1">
+              <span class="font-bold text-slate-600 whitespace-nowrap">ایستگاه/گروپ:</span>
+              <input type="text" class="sheet-input" />
+            </div>
+            <div class="col-span-3 flex items-center gap-1">
+              <span class="font-bold text-slate-600 whitespace-nowrap">تاریخ:</span>
+              <input type="text" class="sheet-input" />
+            </div>
+            <div class="col-span-12 flex items-center gap-1.5 pt-1 border-t border-slate-200">
+              <span class="font-extrabold text-brandNavy whitespace-nowrap">هدف حسی تعیین‌شده برای گروه:</span>
+              <input type="text" class="sheet-input" placeholder="توصیف دقیق هدف منو که مدرس اعلام کرده است..." />
+            </div>
+          </div>
+
+          <!-- 3-Phase Visual Step Bar (Matching Slide 55) -->
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-slate-100 border border-slate-300 rounded-lg p-2">
+              <div class="inline-block bg-brandNavy text-brandGold text-[10px] font-black px-2 py-0.5 rounded-full mb-1">فاز ۱ • شات ۱</div>
+              <div class="text-[11px] font-extrabold text-brandNavy">تشخیص ایراد</div>
+              <div class="text-[9px] text-slate-600 mt-0.5">تنظیم نامناسب را تحویل بگیرید؛ هدف و مهم‌ترین ایراد را ثبت کنید.</div>
+            </div>
+            <div class="bg-brandGoldSoft border border-amber-300 rounded-lg p-2">
+              <div class="inline-block bg-amber-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full mb-1">فاز ۲ • شات ۲ و ۳</div>
+              <div class="text-[11px] font-extrabold text-brandNavy">آزمون و اصلاح تک‌متغیره</div>
+              <div class="text-[9px] text-slate-700 mt-0.5">هر بار فقط <strong>یک تغییر</strong> را با یک <strong>پیش‌بینی مشخص</strong> امتحان کنید.</div>
+            </div>
+            <div class="bg-slate-100 border border-slate-300 rounded-lg p-2">
+              <div class="inline-block bg-brandNavy text-brandGold text-[10px] font-black px-2 py-0.5 rounded-full mb-1">فاز ۳ • شات ۴ و ۵</div>
+              <div class="text-[11px] font-extrabold text-brandNavy">تکرار و تأیید</div>
+              <div class="text-[9px] text-slate-600 mt-0.5">رسپی منتخب را دو بار بدون تغییر اجرا کنید و تکرارپذیری را بسنجید.</div>
+            </div>
+          </div>
+
+          <!-- 5-Shot Log Table -->
+          <div>
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th style="width: 12%;">شات و فاز</th>
+                  <th style="width: 28%;">متغیر تغییریافته (فقط ۱ مورد) و<br/><u>پیش‌بینی پیش از عصاره‌گیری</u></th>
+                  <th style="width: 8%;">درجه<br/>آسیاب</th>
+                  <th style="width: 7%;">دوز<br/>(g)</th>
+                  <th style="width: 8%;">خروجی<br/>(g)</th>
+                  <th style="width: 7%;">زمان<br/>(s)</th>
+                  <th style="width: 30%;">نشانه‌های جریان و مهم‌ترین مشاهده حسی / ایراد</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="height: 48px;">
+                  <td class="font-extrabold text-brandNavy bg-slate-100 text-center">
+                    شات ۱
+                    <div class="text-[8.5px] font-semibold text-slate-600">تشخیص ایراد</div>
+                  </td>
+                  <td class="bg-slate-50 text-center text-[9.5px] text-slate-500">
+                    اجرای تنظیم اولیه تحویل‌گرفته‌شده<br/>(بدون تغییر)
+                  </td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><textarea rows="3" class="cell-input text-right-input" placeholder="مهم‌ترین ایراد حسی و جریانی:"></textarea></td>
+                </tr>
+                <tr style="height: 48px;">
+                  <td class="font-extrabold text-amber-900 bg-amber-50 text-center">
+                    شات ۲
+                    <div class="text-[8.5px] font-semibold text-amber-800">آزمون و اصلاح ۱</div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-1 mb-0.5"><span class="text-[9px] font-bold text-slate-600">تغییر:</span><input type="text" class="sheet-input" /></div>
+                    <div class="flex items-center gap-1"><span class="text-[9px] font-bold text-slate-600">پیش‌بینی:</span><input type="text" class="sheet-input" /></div>
+                  </td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><textarea rows="3" class="cell-input text-right-input"></textarea></td>
+                </tr>
+                <tr style="height: 48px;">
+                  <td class="font-extrabold text-amber-900 bg-amber-50 text-center">
+                    شات ۳
+                    <div class="text-[8.5px] font-semibold text-amber-800">آزمون و اصلاح ۲</div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-1 mb-0.5"><span class="text-[9px] font-bold text-slate-600">تغییر:</span><input type="text" class="sheet-input" /></div>
+                    <div class="flex items-center gap-1"><span class="text-[9px] font-bold text-slate-600">پیش‌بینی:</span><input type="text" class="sheet-input" /></div>
+                  </td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><textarea rows="3" class="cell-input text-right-input"></textarea></td>
+                </tr>
+                <tr style="height: 44px;">
+                  <td class="font-extrabold text-brandNavy bg-slate-100 text-center">
+                    شات ۴
+                    <div class="text-[8.5px] font-semibold text-slate-600">تکرار و تأیید ۱</div>
+                  </td>
+                  <td class="text-center text-[9.5px] font-semibold text-brandNavy">اجرای رسپی منتخب بدون تغییر</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><textarea rows="2" class="cell-input text-right-input" placeholder="وضعیت تکرارپذیری و طعم:"></textarea></td>
+                </tr>
+                <tr style="height: 44px;">
+                  <td class="font-extrabold text-brandNavy bg-slate-100 text-center">
+                    شات ۵
+                    <div class="text-[8.5px] font-semibold text-slate-600">تکرار و تأیید ۲</div>
+                  </td>
+                  <td class="text-center text-[9.5px] font-semibold text-brandNavy">اجرای مجدد رسپی منتخب بدون تغییر</td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><input type="text" class="cell-input" /></td>
+                  <td><textarea rows="2" class="cell-input text-right-input" placeholder="وضعیت تکرارپذیری و طعم:"></textarea></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Final Group Deliverable Box -->
+          <div class="border-2 border-brandNavy rounded-xl p-3 bg-brandPaper space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-300 pb-1.5">
+              <h3 class="text-[12px] font-extrabold text-brandNavy">خروجی نهایی گروه (الزامی برای ارزیابی مدرس)</h3>
+              <span class="text-[9.5px] bg-brandNavy text-brandGold font-bold px-2.5 py-0.5 rounded">رسپی نهایی + ۲ مشاهده حسی + کل دورریز</span>
+            </div>
+
+            <!-- Final Recipe Strip -->
+            <div class="grid grid-cols-6 gap-2 text-center text-[10px]">
+              <div class="bg-white border border-slate-300 rounded-lg p-1.5">
+                <div class="text-[9px] text-slate-500">درجه آسیاب</div>
+                <input type="text" class="cell-input font-black text-brandNavy" />
+              </div>
+              <div class="bg-white border border-slate-300 rounded-lg p-1.5">
+                <div class="text-[9px] text-slate-500">دوز (g)</div>
+                <input type="text" class="cell-input font-black text-brandNavy" />
+              </div>
+              <div class="bg-white border border-slate-300 rounded-lg p-1.5">
+                <div class="text-[9px] text-slate-500">خروجی (g)</div>
+                <input type="text" class="cell-input font-black text-brandNavy" />
+              </div>
+              <div class="bg-white border border-slate-300 rounded-lg p-1.5">
+                <div class="text-[9px] text-slate-500">نسبت دم‌آوری</div>
+                <input type="text" class="cell-input font-black text-brandNavy" placeholder="1:..." />
+              </div>
+              <div class="bg-white border border-slate-300 rounded-lg p-1.5">
+                <div class="text-[9px] text-slate-500">زمان (s)</div>
+                <input type="text" class="cell-input font-black text-brandNavy" />
+              </div>
+              <div class="bg-white border border-slate-300 rounded-lg p-1.5">
+                <div class="text-[9px] text-slate-500">دما (°C)</div>
+                <input type="text" class="cell-input font-black text-brandNavy" />
+              </div>
+            </div>
+
+            <!-- Two Sensory Observations + Total Waste Box -->
+            <div class="grid grid-cols-12 gap-3 items-stretch">
+              <div class="col-span-8 space-y-1.5 text-[10px]">
+                <div class="font-bold text-brandNavy">دو مشاهده حسی کلیدی از شات تأییدشده:</div>
+                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-md px-2 py-1">
+                  <span class="font-black text-brandNavy">۱)</span>
+                  <input type="text" class="sheet-input border-none" placeholder="مشاهده حسی اول (طعم، تعادل، شیرینی، اسیدیته)..." />
+                </div>
+                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-md px-2 py-1">
+                  <span class="font-black text-brandNavy">۲)</span>
+                  <input type="text" class="sheet-input border-none" placeholder="مشاهده حسی دوم (بافت، تن‌واری، پس‌مزه)..." />
+                </div>
+              </div>
+
+              <!-- Highlighted Coffee Waste Counter -->
+              <div class="col-span-4 bg-brandNavy text-white rounded-xl p-2.5 flex flex-col justify-between text-center border-2 border-brandGold">
+                <div class="text-[10px] font-bold text-brandGold">وزن کل دورریز قهوه</div>
+                <div class="flex items-center justify-center gap-1 my-1">
+                  <input type="text" class="w-20 bg-white/15 text-white font-black text-base text-center rounded-lg py-1 outline-none border border-brandGold/50" placeholder="---" />
+                  <span class="text-xs font-bold text-brandGold">گرم</span>
+                </div>
+                <div class="text-[8.5px] text-slate-300 leading-tight">شامل پرژ آسیاب + کل شات‌های تنظیم</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
+          <span>اسلاید ۵۵ — ارزیابی بر اساس دقت تشخیص، تغییر تک‌متغیره، تکرارپذیری شات‌های ۴ و ۵ و مدیریت دورریز انجام می‌شود.</span>
+          <span class="font-bold text-brandNavy">صفحه ۷ از ۷</span>
+        </footer>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- ===================== INTERACTIVE SCRIPT ===================== -->
+  <script>
+    /**
+     * Updates the academy/course header across all 7 A4 sheets live.
+     */
+    const academyInput = document.getElementById('academyInput');
+    const academyLabels = document.querySelectorAll('.academy-label');
+
+    if (academyInput) {
+      academyInput.addEventListener('input', (e) => {
+        const val = e.target.value.trim() || 'دوره تخصصی مهارت‌های باریستا (سطح ۲)';
+        academyLabels.forEach((el) => {
+          el.textContent = val;
+        });
+      });
+    }
+
+    /**
+     * Displays a brief non-blocking toast notification (replaces alert).
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastText');
+      if (!box || !text) return;
+      text.textContent = message;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 3200);
+    }
+
+    /**
+     * Prints all 7 A4 sheets cleanly.
+     */
+    function printAllSheets() {
+      try {
+        document.body.classList.remove('print-single-mode');
+        document.querySelectorAll('.sheet-container').forEach((s) => s.classList.remove('print-target'));
+        window.print();
+      } catch (err) {
+        showToast('برای چاپ یا ذخیره PDF از کلید میانبر Ctrl+P استفاده کنید.');
+      }
+    }
+
+    /**
+     * Prints only a specific sheet by ID, then restores full view after printing.
+     */
+    function printSingleSheet(sheetId) {
+      try {
+        const target = document.getElementById(sheetId);
+        if (!target) return;
+
+        document.querySelectorAll('.sheet-container').forEach((s) => s.classList.remove('print-target'));
+        target.classList.add('print-target');
+        document.body.classList.add('print-single-mode');
+
+        const cleanup = () => {
+          document.body.classList.remove('print-single-mode');
+          target.classList.remove('print-target');
+          window.removeEventListener('afterprint', cleanup);
+        };
+
+        window.addEventListener('afterprint', cleanup);
+        window.print();
+
+        // Fallback cleanup in case browser does not fire afterprint consistently
+        setTimeout(cleanup, 1500);
+      } catch (err) {
+        showToast('امکان باز کردن پنجره چاپ فراهم نشد.');
+      }
+    }
+
+    /**
+     * Modal handlers for resetting all form fields safely (replaces confirm).
+     */
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmResetForms() {
+      const sheets = document.querySelectorAll('.a4-sheet');
+      sheets.forEach((sheet) => {
+        sheet.querySelectorAll('input[type="text"], textarea').forEach((field) => {
+          field.value = '';
+        });
+        sheet.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.checked = false;
+        });
+      });
+      closeResetModal();
+      showToast('تمام فرم‌های ۷ برگه با موفقیت پاک‌سازی شدند.');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('resetModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'resetModal') closeResetModal();
+    });
+  </script>
+</body>
+</html>
