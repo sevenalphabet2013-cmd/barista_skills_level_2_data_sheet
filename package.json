@@ -13,15 +13,16 @@
     "test": "node --test src/utils/workflowRules.test.ts tests/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/estedad": "^6.0.0",
+    "@fontsource-variable/vazirmatn": "^5.2.0",
     "@tailwindcss/vite": "^4.1.17",
     "@vitejs/plugin-react": "^5.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "vite": "^7.2.2",
-    "express": "^4.21.2",
-    "dotenv": "^17.2.3",
-    "@fontsource-variable/vazirmatn": "^5.2.0"
+    "vite": "^7.2.2"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Vazirmatn Variable', 'Vazirmatn', Tahoma, sans-serif;
+  --font-sans: 'Estedad Variable', 'Estedad', sans-serif;
+  --font-serif: 'Estedad Variable', 'Estedad', sans-serif;
+  --font-mono: 'Estedad Variable', 'Estedad', sans-serif;
   --color-brand-navy: #1E293B;
   --color-brand-navy-dark: #131C2E;
   --color-brand-gold: #FACC15;
@@ -19,12 +21,26 @@
 
   html,
   body {
-    font-family: 'Vazirmatn Variable', 'Vazirmatn', Tahoma, sans-serif;
-    font-feature-settings: "ss01";
+    font-family: 'Estedad Variable', 'Estedad', sans-serif;
     background-color: #F8FAFC;
     color: #1E293B;
     margin: 0;
     padding: 0;
+  }
+
+  button,
+  input,
+  textarea,
+  select,
+  option,
+  svg,
+  svg text,
+  svg tspan {
+    font-family: 'Estedad Variable', 'Estedad', sans-serif;
+  }
+
+  ::placeholder {
+    font-family: 'Estedad Variable', 'Estedad', sans-serif;
   }
 }
 
