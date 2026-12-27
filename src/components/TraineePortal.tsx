@@ -21,6 +21,8 @@ import {
   createEmptySheet,
   SHEET_IDS,
   SHEET_METADATA,
+  sheetNumber,
+  sheetCount,
 } from '../data/datasheets';
 import { api } from '../services/api';
 import { toPersianDigits } from '../utils/baristaMath';
@@ -28,9 +30,16 @@ import {
   getExerciseStatus,
   getNextUnlockedSheetId,
   getSubmittedSheetIds,
+  isContinuingPreviousEdition,
   validateSubmissionMinimum,
 } from '../utils/workflowRules';
 import { ExerciseFormRenderer } from './forms/ExerciseFormRenderer';
+
+const sectionStarts: Partial<Record<SheetId, string>> = {
+  1: 'جلسهٔ اول · عصاره‌گیری اسپرسو',
+  3: 'جلسهٔ دوم · ارزیابی حسی و کالیبراسیون',
+  9: 'جلسهٔ سوم · شیر و مدیریت بار',
+};
 
 interface TraineePortalProps {
   initialEmail?: string;
@@ -135,7 +144,7 @@ export function TraineePortal({
   const openExercise = (sheetId: SheetId) => {
     if (!workbook) return;
     const submittedIds = getSubmittedSheetIds(workbook.submissions);
-    const status = getExerciseStatus(sheetId, submittedIds);
+    const status = getExerciseStatus(sheetId, submittedIds, workbook.drafts);
     if (status === 'locked') {
       onNotify('ابتدا باید تمرین قبلی را تکمیل و ثبت نهایی کنید.');
       return;
@@ -155,7 +164,7 @@ export function TraineePortal({
   const handleDraftChange = (nextData: AnySheetData) => {
     if (!token || !workbook || !selectedSheetId) return;
     const submittedIds = getSubmittedSheetIds(workbook.submissions);
-    if (getExerciseStatus(selectedSheetId, submittedIds) !== 'active') return;
+    if (getExerciseStatus(selectedSheetId, submittedIds, workbook.drafts) !== 'active') return;
 
     setActiveDraft(nextData);
     setSubmitError('');
@@ -207,7 +216,7 @@ export function TraineePortal({
       setWorkbook(res.workbook);
       setConfirmSubmitOpen(false);
       onNotify(
-        `تمرین ${toPersianDigits(selectedSheetId)} با موفقیت ثبت نهایی و قفل شد.`,
+        `تمرین ${sheetNumber(selectedSheetId)} با موفقیت ثبت نهایی و قفل شد.`,
       );
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'خطا در ثبت نهایی.');
@@ -240,7 +249,7 @@ export function TraineePortal({
                 دیتاشیت‌های تمرینی باریستا
               </h1>
               <p className="text-sm text-slate-600 leading-relaxed">
-                درخواست ورود خود را ثبت کنید تا مدرس کد ۶ رقمی ورود را برای شما صادر کند. تمرین‌ها به‌صورت مرحله‌به‌مرحله از ۱ تا ۷ باز می‌شوند و پس از ثبت نهایی هر تمرین، داده‌ها برای مرور و گفتگو با مدرس به‌صورت خواندنی قفل می‌شوند.
+                درخواست ورود خود را ثبت کنید تا مدرس کد ۶ رقمی ورود را برای شما صادر کند. در سه جلسه، {sheetCount} تمرین از آزمایش تکرارپذیری بستر تا تحویل شیفت انجام می‌دهید. پس از ثبت نهایی، پاسخ‌ها فقط برای مرور با مدرس در دسترس‌اند.
               </p>
             </div>
 
@@ -251,11 +260,11 @@ export function TraineePortal({
               </div>
               <div className="flex items-start gap-3">
                 <span className="font-extrabold text-[#1E293B] tabular-nums-fa">۰۲.</span>
-                <span>تکمیل ترتیبی تمرین‌های ۱ تا ۷ روی گوشی با ذخیره خودکار پیش‌نویس</span>
+                <span>تکمیل ترتیبی تمرین‌های سه جلسه روی گوشی با ذخیرهٔ خودکار پیش‌نویس</span>
               </div>
               <div className="flex items-start gap-3">
                 <span className="font-extrabold text-[#1E293B] tabular-nums-fa">۰۳.</span>
-                <span>ثبت نهایی غیرقابل ویرایش، مرور با مدرس و چاپ خروجی A4 PDF در پایان جلسه</span>
+                <span>مرور نتیجه با مدرس و چاپ برگه‌های خام یا ثبت‌شده در اندازهٔ A4</span>
               </div>
             </div>
           </div>
@@ -451,13 +460,13 @@ export function TraineePortal({
 
   /* ==================== AUTHENTICATED WORKBOOK ==================== */
   const submittedIds = getSubmittedSheetIds(workbook.submissions);
-  const nextUnlocked = getNextUnlockedSheetId(submittedIds);
+  const nextUnlocked = getNextUnlockedSheetId(submittedIds, workbook.drafts);
   const completedCount = submittedIds.length;
 
   /* ---- Active / Read-only Exercise Detail View ---- */
   if (selectedSheetId && activeDraft) {
     const meta = SHEET_METADATA[selectedSheetId];
-    const status = getExerciseStatus(selectedSheetId, submittedIds);
+    const status = getExerciseStatus(selectedSheetId, submittedIds, workbook.drafts);
     const isReadOnly = status === 'completed';
     const submissionRecord = workbook.submissions[selectedSheetId];
     const instructorNote = workbook.instructorNotes?.[selectedSheetId];
@@ -472,7 +481,7 @@ export function TraineePortal({
             className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-bold text-[#1E293B] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowRight className="w-4 h-4" />
-            فهرست تمرین‌های ۱ تا ۷
+            فهرست تمرین‌های سه جلسه
           </button>
 
           <div className="text-xs text-slate-600 flex items-center gap-2">
@@ -498,12 +507,12 @@ export function TraineePortal({
         {/* Exercise Title Block */}
         <div className="bg-[#1E293B] text-white rounded-2xl p-5 space-y-1.5">
           <div className="text-xs text-[#FACC15] font-semibold">
-            تمرین {toPersianDigits(selectedSheetId)} از ۷ · {meta.sessionLabel} · {meta.slideRef}
+            دورهٔ {sheetCount} تمرینی · {meta.sessionLabel} · {meta.slideRef}
           </div>
-          <h1 className="text-lg sm:text-xl font-extrabold leading-snug">{meta.fullTitle}</h1>
+          <h1 className="text-lg sm:text-xl font-extrabold leading-snug">دیتاشیت {sheetNumber(selectedSheetId)}: {meta.fullTitle}</h1>
           {isReadOnly && submissionRecord && (
             <p className="text-xs text-slate-300 pt-1">
-              این تمرین به‌صورت نهایی ثبت شده و قابل ویرایش نیست؛ می‌توانید تمام داده‌ها را برای گفتگو با مدرس مطالعه کنید.
+              این تمرین ثبت نهایی شده است. می‌توانید پاسخ‌ها را با مدرس مرور کنید.
             </p>
           )}
         </div>
@@ -548,7 +557,7 @@ export function TraineePortal({
                 className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
               >
                 <Lock className="w-4 h-4 text-[#FACC15]" />
-                ثبت نهایی و قفل تمرین {toPersianDigits(selectedSheetId)}
+                ثبت نهایی و قفل تمرین {sheetNumber(selectedSheetId)}
               </button>
             </div>
           </div>
@@ -567,7 +576,7 @@ export function TraineePortal({
                 onClick={() => openExercise(nextUnlocked)}
                 className="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-sm font-bold cursor-pointer"
               >
-                رفتن به تمرین بعدی (تمرین {toPersianDigits(nextUnlocked)})
+                رفتن به تمرین بعدی (تمرین {sheetNumber(nextUnlocked)})
               </button>
             )}
           </div>
@@ -588,7 +597,7 @@ export function TraineePortal({
                 </div>
                 <div>
                   <h2 id="confirm-lock-title" className="text-base font-extrabold text-[#1E293B]">
-                    ثبت نهایی و قفل تمرین {toPersianDigits(selectedSheetId)}؟
+                    ثبت نهایی و قفل تمرین {sheetNumber(selectedSheetId)}؟
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
                     پس از ثبت نهایی، <strong>امکان بازگشت برای اصلاح و ویرایش داده‌های این تمرین وجود نخواهد داشت</strong>. شما فقط می‌توانید داده‌های ثبت‌شده را برای مرور و گفتگو با مدرس مشاهده کنید و تمرین بعدی باز می‌شود.
@@ -620,7 +629,7 @@ export function TraineePortal({
     );
   }
 
-  /* ---- Sequential 1-to-7 Roadmap Dashboard ---- */
+  /* ---- Course progress ---- */
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
       {/* Trainee Progress Summary */}
@@ -631,24 +640,22 @@ export function TraineePortal({
           </div>
           <h1 className="text-xl font-extrabold text-[#1E293B]">{workbook.fullName}</h1>
           <div className="text-xs sm:text-sm text-slate-600 tabular-nums-fa">
-            پیشرفت شما: <strong className="text-[#1E293B]">{toPersianDigits(completedCount)} از ۷ تمرین</strong> ثبت نهایی شده است
+            پیشرفت شما: <strong className="text-[#1E293B]">{toPersianDigits(completedCount)} از {sheetCount} تمرین</strong> ثبت نهایی شده است
             {nextUnlocked
-              ? ` · تمرین فعال فعلی: تمرین ${toPersianDigits(nextUnlocked)}`
+              ? ` · تمرین فعال فعلی: تمرین ${sheetNumber(nextUnlocked)}`
               : ' · تمام تمرین‌های دوره تکمیل شدند!'}
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {completedCount > 0 && (
-            <button
+          <button
               type="button"
               onClick={() => onOpenPrintView(workbook)}
               className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
               <Printer className="w-4 h-4 text-[#FACC15]" />
               چاپ / ذخیره PDF (نسخه A4)
-            </button>
-          )}
+          </button>
           <button
             type="button"
             onClick={handleLogout}
@@ -660,25 +667,36 @@ export function TraineePortal({
         </div>
       </div>
 
+      {isContinuingPreviousEdition(submittedIds, workbook.drafts) && (
+        <p className="text-sm leading-7 text-slate-700 bg-amber-50 rounded-xl p-3">
+          ادامهٔ تمرین‌های قبلی شما باز است. پس از تکمیل آن‌ها چهار تمرین تازه هم به ترتیب فعال می‌شوند.
+        </p>
+      )}
+
       {/* Progress Bar */}
       <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
         <div
           className="h-full bg-[#1E293B] transition-all duration-300"
-          style={{ width: `${Math.round((completedCount / 7) * 100)}%` }}
+          style={{ width: `${Math.round((completedCount / SHEET_IDS.length) * 100)}%` }}
         />
       </div>
 
-      {/* Sequential 7 Exercise Cards */}
+      {/* Course exercises in presentation order */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {SHEET_IDS.map((sheetId) => {
           const meta = SHEET_METADATA[sheetId];
-          const status = getExerciseStatus(sheetId, submittedIds);
+          const status = getExerciseStatus(sheetId, submittedIds, workbook.drafts);
           const isLocked = status === 'locked';
           const isCompleted = status === 'completed';
 
           return (
+            <React.Fragment key={sheetId}>
+            {sectionStarts[sheetId] && (
+              <h2 className="md:col-span-2 text-base font-extrabold border-r-4 border-[#FACC15] pr-3 mt-4">
+                {sectionStarts[sheetId]}
+              </h2>
+            )}
             <button
-              key={sheetId}
               type="button"
               disabled={isLocked}
               onClick={() => openExercise(sheetId)}
@@ -693,7 +711,7 @@ export function TraineePortal({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-slate-500">
-                    تمرین {toPersianDigits(sheetId)} · {meta.code}
+                    دیتاشیت {sheetNumber(sheetId)} · <bdi dir="ltr">{meta.code}</bdi>
                   </span>
                   {isCompleted ? (
                     <span className="font-bold text-emerald-700 inline-flex items-center gap-1">
@@ -729,11 +747,12 @@ export function TraineePortal({
                   <span className="text-amber-700">شروع و تکمیل تمرین ←</span>
                 ) : (
                   <span className="text-slate-400 font-normal">
-                    پس از ثبت تمرین {toPersianDigits(sheetId - 1)} باز می‌شود
+                    ابتدا تمرین فعال را کامل کنید
                   </span>
                 )}
               </div>
             </button>
+            </React.Fragment>
           );
         })}
       </div>

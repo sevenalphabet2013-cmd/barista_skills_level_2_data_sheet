@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequest } from '../functions/api/[[path]].js';
 import { buildTraineeDirectLink } from '../src/utils/workflowRules.ts';
-import { createEmptySheet } from '../src/data/datasheets.ts';
+import { createEmptySheet, SHEET_IDS } from '../src/data/datasheets.ts';
 
 function fixture() {
   const sql = new DatabaseSync(':memory:');
@@ -56,7 +56,7 @@ test('Setup requires the private D1 key, consumes it once and gates registration
   await call('instructor/dashboard','GET',undefined,token+'x',401);
 });
 
-test('Two students, notes, draft recovery, all seven submissions, race-safe locking and revocation', async () => {
+test('Two students, notes, draft recovery, all eleven submissions, race-safe locking and revocation', async () => {
   const {call,env} = fixture();
   env.INSTRUCTOR_PASSCODE = crypto.randomUUID();
   const {token:staff} = await call('instructor/login','POST',{passcode:env.INSTRUCTOR_PASSCODE});
@@ -82,11 +82,13 @@ test('Two students, notes, draft recovery, all seven submissions, race-safe lock
   await call('trainee/workbook','GET',undefined,staff,401);
   await call('trainee/submit/2','POST',{},token,403);
   await call('trainee/draft/2','PUT',{},token,403);
+  await call('trainee/submit/8','POST',{data:createEmptySheet(8)},token,403);
+  await call('trainee/submit/12','POST',{},token,404);
   await call('trainee/submit/1','POST',{data:createEmptySheet(1)},token,400);
   await call('trainee/submit/1','POST',{data:{x:'x',y:'y',z:'z'}},token,400);
   await call('instructor/settings','PUT',{academyName:'کیا آکادمی'},staff);
   const read = async (t=token)=>(await call('trainee/workbook','GET',undefined,t)).workbook;
-  for(let i=1; i<=7; i++){
+  for (const i of SHEET_IDS) {
     const data = createEmptySheet(i);
     for(const k in data) if(typeof data[k]==='string') data[k]='نتیجه';
     await call('trainee/draft/'+i,'PUT',{data},token);
@@ -100,11 +102,14 @@ test('Two students, notes, draft recovery, all seven submissions, race-safe lock
     assert.deepEqual(wb.submissions[i].data,data);
   }
   await call('instructor/trainees/'+id+'/note/1','PUT',{note:'تمرین خوب'},staff);
+  await call('instructor/trainees/'+id+'/note/11','PUT',{note:'گزارش شیفت'},staff);
+  await call('instructor/trainees/'+id+'/note/12','PUT',{note:'نادرست'},staff,404);
   const wb = await read();
+  assert.equal(wb.instructorNotes[11],'گزارش شیفت');
   assert.equal(wb.instructorNotes[1],'تمرین خوب');
   assert.equal(wb.fullName,'هنرجوی تست');
   assert.equal(wb.academyName,'کیا آکادمی');
-  assert.equal(Object.keys(wb.submissions).length,7);
+  assert.equal(Object.keys(wb.submissions).length,11);
   assert.deepEqual((await read(second.token)).submissions,{});
   assert.deepEqual((await read(second.token)).instructorNotes,{});
   await call('instructor/requests/'+id+'/reject','POST',undefined,staff);
@@ -156,4 +161,40 @@ test('Instructor actions accept zero-byte POST streams and JSON objects, without
   assert.equal((await action('reject', empty, 200)).trainee.status, 'rejected');
   assert.equal((await action('approve', '{}', 200)).dashboard.trainees[0].status, 'approved');
   assert.equal((await action('reject', '{}', 200)).trainee.status, 'rejected');
+});
+
+test('Existing D1 workbooks retain the active water draft, seven locked sheets and teacher notes', async () => {
+  const {sql,call,env} = fixture();
+  env.INSTRUCTOR_PASSCODE = crypto.randomUUID();
+  const {token:staff} = await call('instructor/login','POST',{passcode:env.INSTRUCTOR_PASSCODE});
+  const email = 'earlier-class@example.org';
+  await call('requests','POST',{fullName:'هنرجوی دوره قبل',email},null,201);
+  const {trainees:[{id}]} = await call('instructor/dashboard','GET',undefined,staff);
+  const {trainee} = await call('instructor/requests/'+id+'/approve','POST',undefined,staff);
+  const {token} = await call('trainee/verify','POST',{email,code:trainee.approvalCode});
+  const old = {};
+  for (const i of [1,2]) {
+    old[i] = { sheetId:i, data:createEmptySheet(i,'هنرجوی دوره قبل'), submittedAt:'2026-12-10T12:30:00Z' };
+  }
+  const water = createEmptySheet(3);
+  water.machineModel='مدل آزمایشی';
+  const notes = {1:'یادداشت قبلی'};
+  sql.prepare('UPDATE b2_trainees SET nextSheet=3, drafts=?, submissions=?, instructorNotes=? WHERE id=?')
+    .run(JSON.stringify({3:water}), JSON.stringify(old), JSON.stringify(notes),id);
+  await call('trainee/draft/8','PUT',{data:createEmptySheet(8)},token,403);
+  const read = async () => (await call('trainee/workbook','GET',undefined,token)).workbook;
+  assert.deepEqual((await read()).drafts[3],water);
+  for (const i of [3,4,5,6,7,8,9,10,11]) {
+    const data = (await read()).drafts[i] ?? createEmptySheet(i);
+    for (const key of Object.keys(data)) if(data[key]==='') data[key]='تست';
+    await call('trainee/draft/'+i,'PUT',{data},token);
+    await call('trainee/submit/'+i,'POST',{data},token);
+  }
+  const wb = await read();
+  assert.equal(wb.submissions[3].data.machineModel,water.machineModel);
+  assert.deepEqual(wb.submissions[1],old[1]);
+  assert.deepEqual(wb.submissions[2],old[2]);
+  assert.deepEqual(wb.instructorNotes,notes);
+  assert.equal(Object.keys(wb.submissions).length,11);
+  await call('trainee/submit/1','POST',{data:old[1].data},token,409);
 });

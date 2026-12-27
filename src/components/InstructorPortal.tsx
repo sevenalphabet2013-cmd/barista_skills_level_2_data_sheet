@@ -20,7 +20,7 @@ import type {
   SheetId,
   TraineeRecord,
 } from '../types/barista';
-import { SHEET_IDS, SHEET_METADATA } from '../data/datasheets';
+import { SHEET_IDS, SHEET_METADATA, sheetCount, sheetNumber } from '../data/datasheets';
 import { api } from '../services/api';
 import { toPersianDigits } from '../utils/baristaMath';
 import {
@@ -346,7 +346,7 @@ export function InstructorPortal({
               )}
               <span aria-hidden="true">·</span>
               <span className="font-semibold text-[#1E293B] tabular-nums-fa">
-                {toPersianDigits(submittedIds.length)} از ۷ تمرین ثبت نهایی شده
+                {toPersianDigits(submittedIds.length)} از {sheetCount} تمرین ثبت نهایی شده
               </span>
             </div>
           </div>
@@ -384,7 +384,7 @@ export function InstructorPortal({
           )}
         </div>
 
-        {/* Either inspecting one submitted sheet OR showing all 7 exercises */}
+        {/* Either inspecting one submitted sheet OR showing all exercises */}
         {reviewSheetId && activeReviewSubmission ? (
           <div className="space-y-5">
             <div className="bg-[#1E293B] text-white rounded-2xl p-4 sm:p-5">
@@ -454,7 +454,7 @@ export function InstructorPortal({
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-500">
-                      تمرین {toPersianDigits(sheetId)} · {meta.code}
+                      دیتاشیت {sheetNumber(sheetId)} · <bdi dir="ltr">{meta.code}</bdi>
                     </span>
                     {sub ? (
                       <span className="font-bold text-emerald-700 inline-flex items-center gap-1">
@@ -509,7 +509,18 @@ export function InstructorPortal({
               {toPersianDigits(approvedCount)} مهارت‌جوی تاییدشده
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenPrintView({
+                id: '', fullName: '', email: '', groupName: '', academyName: dashboard.academyName,
+                drafts: {}, submissions: {},
+              })}
+              className="min-h-11 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <Printer className="w-4 h-4 text-[#FACC15]" />
+              چاپ دیتاشیت‌های خام
+            </button>
             <button
               type="button"
               onClick={() => refreshDashboard()}
@@ -618,7 +629,7 @@ export function InstructorPortal({
                       {isPending
                         ? 'در انتظار تایید مدرس'
                         : isApproved
-                          ? `تاییدشده · ${toPersianDigits(completed)} از ۷ تمرین`
+                          ? `تاییدشده · ${toPersianDigits(completed)} از ${sheetCount} تمرین`
                           : 'رد شده'}
                     </span>
                   </div>

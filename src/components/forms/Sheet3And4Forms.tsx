@@ -56,9 +56,9 @@ const WATER_PARAMS: Array<{
   },
   {
     key: 'freeChlorine',
-    title: 'کلر آزاد (تست کیت / بو)',
-    rangeLabel: '۰ (عدم حضور)',
-    usage: 'طعم و بوی نامطلوب در فنجان',
+    title: 'کلر آزاد (کیت سنجش)',
+    rangeLabel: 'طبق راهنمای مدل',
+    usage: 'نبود بو برای تشخیص کافی نیست',
   },
 ];
 
@@ -304,7 +304,7 @@ export function Sheet4Form({ data, onChange, readOnly }: Sheet4FormProps) {
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-bold text-[#1E293B]">مقیاس شدت حسی (۰ تا ۱۵)</span>
           <span className="text-slate-700">
-            شات را هم بزنید · در دمای نزدیک بچشید · بین نمونه‌ها آب ساده بنوشید · برگه فردی پیش از بحث گروه ثبت شود
+            شات را هم بزنید و دو نمونه را در دمای نزدیک بچشید. با خنک شدن دوباره بچشید. پیش از بحث گروهی، ارزیابی فردی را ثبت کنید.
           </span>
         </div>
         <div dir="ltr">
@@ -320,7 +320,7 @@ export function Sheet4Form({ data, onChange, readOnly }: Sheet4FormProps) {
 
       <SectionBlock
         title="بخش الف: توصیف و شدت حسی (بدون قضاوت خوب یا بد)"
-        subtitle="شدت هر ویژگی را از ۰ تا ۱۵ ثبت کنید و توصیف کیفی آن را جداگانه بنویسید."
+        subtitle="برای هر کد سه‌رقمی، دو توصیف عطری و یک ویژگی پس‌مزه ثبت کنید. صفر یعنی حس نشد و ۱۵ یعنی بسیار شدید. این برگه برای تمرین کلاسی طراحی شده است."
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {(['sample1', 'sample2'] as const).map((sampleKey, sIdx) => {

@@ -301,7 +301,7 @@ export function Sheet1Form({ data, onChange, readOnly }: Sheet1FormProps) {
 
       <SectionBlock
         title="جدول ثبت ۶ شات با ترتیب درهم (A, B, A, B, A, B)"
-        subtitle="شات پرت را حذف نکنید؛ علت احتمالی آن را در ستون یادداشت بنویسید."
+        subtitle="فقط روش توزیع را تغییر دهید. تمپ، بسکت، درجهٔ آسیاب، دوز و وزن خروجی هدف را ثابت نگه دارید."
         action={
           !readOnly && (
             <button
@@ -401,14 +401,14 @@ export function Sheet1Form({ data, onChange, readOnly }: Sheet1FormProps) {
         </div>
       </SectionBlock>
 
-      <SectionBlock title="تحلیل تکرارپذیری، نمودار نوسان زمان و چشیدن کور">
+      <SectionBlock title="تحلیل تکرارپذیری، نمودار نوسان زمان و چشیدن کور" subtitle="شات پرت را حذف نکنید و علت احتمالی را بنویسید. با سه تکرار، انتخاب روش موقت است.">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-7 space-y-3">
             {[
               { label: 'میانگین زمان شات (ثانیه)', keyA: 'avgTimeA', keyB: 'avgTimeB' },
               { label: 'کمینه / بیشینه زمان (ثانیه)', keyA: 'minMaxTimeA', keyB: 'minMaxTimeB' },
               { label: 'دامنه نوسان زمان (Max − Min)', keyA: 'rangeTimeA', keyB: 'rangeTimeB' },
-              { label: 'میانگین EY (%) — اختیاری', keyA: 'avgEyA', keyB: 'avgEyB' },
+              { label: 'میانگین EY (%)', keyA: 'avgEyA', keyB: 'avgEyB' },
               { label: 'دامنه نوسان EY (%) — اختیاری', keyA: 'rangeEyA', keyB: 'rangeEyB' },
               { label: 'نتیجه چشیدن کور (طعم هدف)', keyA: 'blindTasteA', keyB: 'blindTasteB' },
             ].map((row) => (
@@ -757,7 +757,7 @@ export function Sheet2Form({ data, onChange, readOnly }: Sheet2FormProps) {
 
       <SectionBlock
         title="۳. چشیدن کور و تفکیک سه ویژگی فنجان (در دمای نزدیک)"
-        subtitle="غلظت، شدت طعم و تن‌واری را جداگانه ثبت کنید (اسپرسوی تلخ‌تر الزاماً غلیظ‌تر نیست)."
+        subtitle="از کدهای سه‌رقمی استفاده کنید. غلظت، شدت طعم و تن‌واری را جدا ثبت کنید. انتخاب موقت خود را با طعم هدف بسنجید."
       >
         <div className="space-y-3">
           {data.blindTasting.map((row, idx) => (

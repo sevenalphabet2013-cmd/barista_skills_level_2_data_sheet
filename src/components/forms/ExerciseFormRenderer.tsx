@@ -1,4 +1,6 @@
 import React from 'react';
+import { PracticalForm } from './PracticalForm';
+import type { Answers } from '../../data/practicals';
 import type {
   AnySheetData,
   Sheet1Data,
@@ -28,6 +30,8 @@ export function ExerciseFormRenderer({
   readOnly,
 }: ExerciseFormRendererProps) {
   switch (sheetId) {
+    case 8: case 9: case 10: case 11:
+      return <PracticalForm id={sheetId} data={data as Answers} onChange={onChange} readOnly={readOnly} />;
     case 1:
       return (
         <Sheet1Form

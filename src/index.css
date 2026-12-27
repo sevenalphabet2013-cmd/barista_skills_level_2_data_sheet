@@ -184,13 +184,12 @@
 
   .a4-sheet {
     width: 210mm !important;
-    height: 297mm !important;
-    min-height: 297mm !important;
-    max-height: 297mm !important;
+    height: auto !important;
+    min-height: 296mm !important;
     margin: 0 !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
 
   body.print-single-mode .a4-sheet-container {
@@ -202,4 +201,68 @@
   body.print-single-mode .a4-sheet-container.print-target {
     display: block !important;
   }
+}
+
+/* Print the same order, measurements and section names as the digital workbook. */
+.a4-sheet { overflow-wrap: anywhere; gap: 12px; }
+.workbook-heading {
+  background: #1e293b; color: white; border-bottom: 4px solid #ffcb05;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 15px; border-radius:12px; break-inside:avoid;
+}
+.workbook-heading h2 { font-size: 15.5px; font-weight: 850; line-height: 1.65; }
+.workbook-heading > span {
+  flex-shrink:0; border-radius:7px; padding: 6px 10px;
+  font-size:14px; font-weight:900; background:#ffcb05; color:#152236;
+}
+.sheet-content {display:flex; flex:1; flex-direction:column; gap:12px; justify-content:space-between;}
+.workbook-foot { break-inside:avoid; font-size:10px; color:#475569; }
+.workbook-foot p { margin-bottom:8px; background:#f1f5f9; padding:6px 10px; border-radius:6px; color:#1e293b; }
+.workbook-foot strong { color:#1e293b; }
+.print-overview {
+  border-inline-start:4px solid #ffcb05; padding:7px 10px; background:#fff9dd;
+  font-size:11.5px; line-height:1.75; border-radius:5px; break-inside:avoid;
+}
+.print-practical {break-inside:avoid;}
+.print-practical h3 { font-weight:800; font-size:12px; margin-bottom:5px; }
+.print-practical h3 span {
+  font-size:11px; display:inline-block; text-align:center; width:19px;
+  margin-left:3px; border-radius:5px; padding:1px; background:#ffcb05;
+}
+.print-practical p {font-size:10.5px; color:#334155; margin-bottom:6px; line-height:1.65;}
+.a4-sheet .ds-table {font-size:11px; table-layout:fixed;}
+.ds-table tr {break-inside:avoid;}
+.a4-sheet .ds-table td {height:35px;}
+.a4-sheet .ds-table th {line-height:1.55;}
+.a4-sheet[data-sheet="1"] .ds-table td {height:35px;}
+.a4-sheet[data-sheet="1"] .col-span-7 .ds-table td {height:29px;}
+.a4-sheet[data-sheet="3"] .ds-table td {height:45px;}
+.a4-sheet[data-sheet="5"] .ds-table td {height:71px;}
+.a4-sheet[data-sheet="6"] .ds-table td {height:48px;}
+.a4-sheet[data-sheet="7"] .ds-table td {height:72px;}
+.a4-sheet .print-practical td {height:55px; font-size:11px;}
+.a4-sheet[data-sheet="8"] .sheet-content {gap:7px;}
+.a4-sheet[data-sheet="8"] .print-practical td {height:28px;}
+.a4-sheet[data-sheet="8"] .print-practical h3 {margin-bottom:3px;}
+.a4-sheet[data-sheet="8"] .print-practical p {margin-bottom:3px;}
+.a4-sheet[data-sheet="11"] .print-practical td {height:43px;}
+.a4-sheet .ratio-plot { flex-direction:row; padding:5px; gap:12px; break-inside:avoid; }
+.a4-sheet .ratio-plot svg { width:240px; height:auto; }
+.a4-sheet .ratio-plot > div { flex:1; font-size:10.5px; }
+.a4-sheet .ratio-plot > div > * {margin-block:2px;}
+.a4-sheet .print-code {
+  display:inline-block; min-width:72px; min-height:22px; background:white;
+  color:#1e293b; border-radius:4px; vertical-align:middle; margin-right:4px;
+}
+.a4-sheet[data-sheet="1"] .border-dashed { min-height:28px; }
+.a4-sheet[data-sheet="2"] .ds-table td {height:43px;}
+.a4-sheet[data-sheet="3"] .grid-cols-3 > div { min-height:50px; }
+.a4-sheet[data-sheet="4"] .ds-table td {height:62px;}
+.a4-sheet[data-sheet="5"] .grid-cols-3 > div { min-height:50px; }
+.a4-sheet[data-sheet="5"] .grid-cols-2 > div {font-size:11.5px;}
+.a4-sheet[data-sheet="6"] .grid-cols-4 > div {min-height:45px;}
+.a4-sheet[data-sheet="7"] .col-span-8 .bg-white { min-height:46px; }
+@media print {
+  .a4-sheet-container, .a4-sheet { background-color:white; }
+  body:has(.a4-sheets-wrapper) > #root > div { background-color:white; }
 }

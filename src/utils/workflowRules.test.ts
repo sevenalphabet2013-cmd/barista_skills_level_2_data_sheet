@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { PRACTICALS, createPractical } from '../data/practicals.ts';
 import assert from 'node:assert/strict';
 import {
   calculateBrewRatio,
@@ -17,7 +18,7 @@ import {
   isValidEmailFormat,
   validateSubmissionMinimum,
 } from './workflowRules.ts';
-import { createEmptySheet1 } from '../data/datasheets.ts';
+import { SHEET_IDS, SHEET_METADATA, createEmptySheet1 } from '../data/datasheets.ts';
 import {
   CHART_BOUNDS,
   computeRatioRayGeometry,
@@ -67,7 +68,14 @@ test('parseAverageTdsFromReadings extracts explicit arrow average or computes me
 
 test('sequential workflow rules lock future sheets and prevent editing completed sheets', () => {
   assert.equal(getNextUnlockedSheetId([]), 1);
+  assert.equal(getExerciseStatus(8, []), 'locked');
   assert.equal(getExerciseStatus(1, []), 'active');
+  assert.equal(getExerciseStatus(1, [], {1:createEmptySheet1()}), 'active');
+  for (const [index, id] of SHEET_IDS.entries()) {
+    assert.equal(getNextUnlockedSheetId(SHEET_IDS.slice(0,index)), id);
+    assert.equal(SHEET_METADATA[id].code, 'DS-'+String(index+1).padStart(2,'0'));
+  }
+  assert.equal(getNextUnlockedSheetId(SHEET_IDS), null);
   assert.equal(getExerciseStatus(2, []), 'locked');
   assert.equal(canEditExercise(1, []), true);
   assert.equal(canEditExercise(2, []), false);
@@ -82,8 +90,8 @@ test('sequential workflow rules lock future sheets and prevent editing completed
   assert.equal(canEditExercise(2, [1]), true);
   assert.equal(getExerciseStatus(3, [1]), 'locked');
 
-  // After submitting all 7 sheets
-  assert.equal(getNextUnlockedSheetId([1, 2, 3, 4, 5, 6, 7]), null);
+  // A student who completed the original seven can do all four additions.
+  assert.equal(getNextUnlockedSheetId([1, 2, 3, 4, 5, 6, 7]), 8);
   assert.equal(canEditExercise(7, [1, 2, 3, 4, 5, 6, 7]), false);
   assert.equal(canViewExercise(7, [1, 2, 3, 4, 5, 6, 7]), true);
 });
@@ -167,4 +175,38 @@ test('computeRatioRayGeometry satisfies TDS = EY / ratio and stays within chart 
   const demo = createClassroomDemoShots();
   assert.equal(demo.length, 3);
   assert.equal(demo[1].inTypicalZone, true);
+});
+
+
+test('WDT starts the revised edition. Every practical cell has a unique storage key', () => {
+  assert.equal(SHEET_IDS[0],1);
+  assert.equal(SHEET_METADATA[1].fullTitle,'آزمایش تکرارپذیری آماده‌سازی بستر قهوه (روش معمول در برابر WDT)');
+  assert.equal(SHEET_IDS.length, 11);
+  for (const id of [8,9,10,11] as const) {
+    const blank = createPractical(id);
+    const keys = ['name','date'];
+    for (const section of PRACTICALS[id].blocks) {
+      for (const [prefix] of section.rows) {
+        for (const column of section.columns) {
+          if (column.derive) assert.equal(column.derive(blank,prefix),'');
+          else keys.push(prefix+column.key);
+        }
+      }
+    }
+    assert.deepEqual(Object.keys(blank),keys);
+    assert.equal(validateSubmissionMinimum(id,blank).valid,false);
+  }
+});
+
+test('Derived measurements work with Persian digits and are not saved as manual answers', () => {
+  const shots = createPractical(8);
+  Object.assign(shots,{r1dose:'۱۸',r1out:'۴۰',r1tds:'۸٫۹ / ۹٫۱'});
+  const metrics = PRACTICALS[8].blocks[1].columns.filter(c=>c.derive);
+  assert.deepEqual(metrics.map(c=>c.derive!(shots,'r1')),['1:2.22','9','20']);
+  const milk = createPractical(9);
+  Object.assign(milk,{cupbefore:'۱۹۹٫۵',cupafter:'۳۱۲'});
+  const consumed = PRACTICALS[9].blocks[2].columns.find(c=>c.derive)!.derive!;
+  assert.equal(consumed(milk,'cup'),'112.5');
+  assert.equal(consumed({...milk,cupafter:''},'cup'),'');
+  assert.equal(consumed({...milk,cupafter:'۱۵۰'},'cup'),'');
 });

@@ -126,7 +126,7 @@ export function Sheet5Form({ data, onChange, readOnly }: Sheet5FormProps) {
         </div>
 
         <FieldTextarea
-          label="مقایسه ترجیحی پس از بازگشایی کدها (تشخیص تفاوت را جدا از ترجیح بسنجید)"
+          label="پس از آزمون هر دو رسپی را بدون برچسب دوباره بچشید. کدام را برای منو ترجیح می‌دهید؟"
           value={data.postTestPreference}
           onChange={(v) => onChange({ ...data, postTestPreference: v })}
           readOnly={readOnly}
@@ -279,7 +279,7 @@ export function Sheet6Form({ data, onChange, readOnly }: Sheet6FormProps) {
 
       <SectionBlock
         title="۱. مرجع تأییدشده دیروز و دامنه پذیرش توافقی تیم"
-        subtitle="اگر طعم و اعداد داخل دامنه پذیرش هستند، دلیلی برای تغییر آسیاب وجود ندارد."
+        subtitle="زمان را از شروع پمپ بگیرید. دامنه‌ها را با تیم تعیین کنید. اگر طعم و اعداد پذیرفتنی‌اند، همان رسپی را تکرار کنید."
       >
         <div className="space-y-3">
           {[
@@ -332,7 +332,7 @@ export function Sheet6Form({ data, onChange, readOnly }: Sheet6FormProps) {
       {/* Decision Flowchart + Levers Reference */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 bg-slate-100/80 border border-slate-200 rounded-2xl p-4 space-y-2">
-          <div className="text-xs font-bold text-[#1E293B]">راهنمای تصمیم‌گیری سریع (اسلاید ۵۳)</div>
+          <div className="text-xs font-bold text-[#1E293B]">راهنمای تصمیم‌گیری سریع (اسلاید ۵۰)</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <div className="bg-white border border-slate-200 rounded-xl p-2.5">
               <div className="font-bold text-[#1E293B]">۱. وزن و جریان تکرار می‌شوند؟</div>
@@ -340,7 +340,7 @@ export function Sheet6Form({ data, onChange, readOnly }: Sheet6FormProps) {
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-2.5">
               <div className="font-bold text-[#1E293B]">۲. طعم مطابق هدف است؟</div>
-              <div className="text-slate-600 mt-1 text-[11px]">خیر ← نسبت یا یک اهرم را اصلاح کنید</div>
+              <div className="text-slate-600 mt-1 text-[11px]">خیر ← با چشیدن، نسبت را اصلاح کنید</div>
             </div>
             <div className="bg-[#1E293B] text-white rounded-xl p-2.5">
               <div className="font-bold text-[#FACC15]">۳. بله، تأیید شد!</div>
@@ -349,7 +349,7 @@ export function Sheet6Form({ data, onChange, readOnly }: Sheet6FormProps) {
           </div>
         </div>
         <div className="lg:col-span-5 bg-[#FEF9C3]/70 border border-amber-200 rounded-2xl p-4 space-y-2 text-xs">
-          <div className="font-bold text-[#1E293B]">اهرم‌های اصلاح طعم (هر بار فقط ۱ متغیر!)</div>
+          <div className="font-bold text-[#1E293B]">اگر جریان پیوسته تند یا کند بود، درجهٔ آسیاب را بررسی کنید. در هر آزمون فقط یک عامل را تغییر دهید.</div>
           <p className="text-slate-700 leading-relaxed">
             <strong>ترشی کمتر:</strong> نسبت بلندتر · زمان بیشتر (آسیاب ریزتر) · دمای بالاتر · پیش‌خیساندن طولانی‌تر
           </p>

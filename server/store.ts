@@ -544,7 +544,7 @@ export function saveTraineeDraft(
     };
   }
   const submittedIds = getSubmittedSheetIds(trainee.submissions);
-  const nextUnlocked = getNextUnlockedSheetId(submittedIds);
+  const nextUnlocked = getNextUnlockedSheetId(submittedIds, trainee.drafts);
   if (nextUnlocked !== sheetId) {
     return {
       ok: false,
@@ -579,12 +579,12 @@ export function submitTraineeSheet(
     };
   }
   const submittedIds = getSubmittedSheetIds(trainee.submissions);
-  const nextUnlocked = getNextUnlockedSheetId(submittedIds);
+  const nextUnlocked = getNextUnlockedSheetId(submittedIds, trainee.drafts);
   if (nextUnlocked !== sheetId) {
     return {
       ok: false,
       statusCode: 403,
-      error: 'تمرین‌ها باید به ترتیب از ۱ تا ۷ ثبت شوند. ابتدا تمرین قبلی را تکمیل کنید.',
+      error: 'ابتدا تمرین فعال در کاربرگ را تکمیل کنید.',
     };
   }
   const serializedSize = Buffer.byteLength(JSON.stringify(data || {}), 'utf-8');

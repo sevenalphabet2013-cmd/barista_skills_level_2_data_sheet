@@ -1,4 +1,6 @@
-export type SheetId = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+import type { Answers, PracticalId } from '../data/practicals.ts';
+
+export type SheetId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | PracticalId;
 
 export type ExerciseStatus = 'completed' | 'active' | 'locked';
 
@@ -285,7 +287,7 @@ export interface Sheet7Data {
   totalCoffeeWasteGrams: string;
 }
 
-export interface SheetPayloadMap {
+export interface SheetPayloadMap extends Record<PracticalId, Answers> {
   1: Sheet1Data;
   2: Sheet2Data;
   3: Sheet3Data;

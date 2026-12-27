@@ -1,3 +1,5 @@
+import { createPractical } from './practicals.ts';
+import { toPersianDigits } from '../utils/baristaMath.ts';
 import type {
   Sheet1Data,
   Sheet2Data,
@@ -13,78 +15,115 @@ import type {
 
 export const DEFAULT_ACADEMY_NAME = 'کیا آکادمی | مهارت‌های باریستا (سطح ۲)';
 
-export const SHEET_IDS: SheetId[] = [1, 2, 3, 4, 5, 6, 7];
+// Existing storage keys never change. The presentation determines display order.
+export const SHEET_IDS: SheetId[] = [1, 2, 8, 3, 4, 5, 6, 7, 9, 10, 11];
+export const sheetNumber = (id: SheetId) => toPersianDigits(SHEET_IDS.indexOf(id) + 1);
+export const sheetCount = toPersianDigits(SHEET_IDS.length);
+export const isSheetId = (id: number): id is SheetId => SHEET_IDS.includes(id as SheetId);
+const code = (id: SheetId) => 'DS-' + String(SHEET_IDS.indexOf(id) + 1).padStart(2, '0');
 
 export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
   1: {
     id: 1,
-    code: 'DS-01',
-    shortTitle: 'تکرارپذیری بستر قهوه',
+    code: code(1),
+    shortTitle: 'تکرارپذیری آماده‌سازی بستر قهوه',
     fullTitle: 'آزمایش تکرارپذیری آماده‌سازی بستر قهوه (روش معمول در برابر WDT)',
-    sessionLabel: 'جلسه اول / فصل ۲: آسیاب و آماده‌سازی بستر قهوه',
-    slideRef: 'اسلایدهای ۱۸، ۱۹، ۲۵، ۲۷',
+    sessionLabel: 'جلسهٔ اول · آسیاب و آماده‌سازی بستر قهوه',
+    slideRef: 'اسلایدهای ۱۵ تا ۱۹ و ۲۵ تا ۲۷',
     questionOrGoal:
       'کدام روش توزیع روی همین آسیاب و بسکت، تکرارپذیری بهتر (دامنه نوسان کمتر)، بازده استخراج (EY) بالاتر و طعم نزدیک‌تر به هدف ایجاد می‌کند؟',
   },
   2: {
     id: 2,
-    code: 'DS-02',
+    code: code(2),
     shortTitle: 'پروفایل و رفراکتومتر',
     fullTitle: 'آزمایش مقایسه پروفایل‌های عصاره‌گیری با رفراکتومتر',
-    sessionLabel: 'جلسه اول / فصل ۳: پروفایل و رفراکتومتری',
+    sessionLabel: 'جلسهٔ اول · پروفایل و رفراکتومتری',
     slideRef: 'اسلایدهای ۲۸ تا ۳۵',
     questionOrGoal:
       'مقایسه پروفایل پایه ۹ بار تخت با یک پروفایل مدرن همراه با پروتکل رفراکتومتری و چشیدن کور.',
   },
+  8: {
+    id: 8, code: code(8),
+    shortTitle: 'چهار نسبت دم‌آوری و کنترل‌چارت',
+    fullTitle: 'مقایسهٔ چهار نسبت، تحلیل غلظت و بازده و بررسی کرما',
+    sessionLabel: 'جلسهٔ اول · سازوکار عصاره‌گیری',
+    slideRef: 'اسلایدهای ۲، ۳۱ تا ۳۴ و ۳۶ تا ۳۷',
+    questionOrGoal: 'کدام نسبت با طعم هدف سازگارتر است؟',
+  },
   3: {
     id: 3,
-    code: 'DS-03',
+    code: code(3),
     shortTitle: 'ارزیابی کیفیت آب',
-    fullTitle: 'ارزیابی آب ورودی دستگاه و مقایسه حسی دو آب با TDS یکسان',
-    sessionLabel: 'جلسه دوم / فصل ۵: آب و تأثیر آن بر کیفیت اسپرسو',
-    slideRef: 'اسلایدهای ۳۹ تا ۴۱',
+    fullTitle: 'ارزیابی آب ورودی دستگاه و مقایسهٔ دو آب با TDS مشابه',
+    sessionLabel: 'جلسهٔ دوم · آب و تأثیر آن بر کیفیت اسپرسو',
+    slideRef: 'اسلایدهای ۳۹ و ۴۰',
     questionOrGoal:
       'سنجش تطابق آب ورودی با مشخصات مرجع دستگاه و آزمایش حسی تفاوت قلیائیت در دو آب با TDS برابر.',
   },
   4: {
     id: 4,
-    code: 'DS-04',
+    code: code(4),
     shortTitle: 'ارزیابی حسی CVA',
-    fullTitle: 'فرم ارزیابی حسی کور دو اسپرسو (تفکیک توصیف و قضاوت — چارچوب CVA)',
-    sessionLabel: 'جلسه دوم / فصل ۶: ارزیابی حسی تخصصی اسپرسو',
-    slideRef: 'اسلایدهای ۴۲ تا ۴۸',
+    fullTitle: 'ارزیابی کور دو اسپرسو و تفکیک توصیف از قضاوت (CVA)',
+    sessionLabel: 'جلسهٔ دوم · ارزیابی حسی تخصصی اسپرسو',
+    slideRef: 'اسلایدهای ۴۱ تا ۴۶',
     questionOrGoal:
       'ثبت شدت و توصیف حسی دو نمونه کور روی مقیاس ۰ تا ۱۵ جدا از قضاوت کیفیت و انتخاب برای منو.',
   },
   5: {
     id: 5,
-    code: 'DS-05',
+    code: code(5),
     shortTitle: 'آزمون مثلثی و عیب‌یابی',
-    fullTitle: 'آزمون مثلثی (Triangulation) و فرم عیب‌یابی خارج از رسپی',
-    sessionLabel: 'جلسه دوم / فصل ۷: تشریح شات و عیب‌یابی حسی',
-    slideRef: 'اسلایدهای ۴۹ تا ۵۱',
+    fullTitle: 'آزمون مثلثی و عیب‌یابی خارج از رسپی',
+    sessionLabel: 'جلسهٔ دوم · تشریح شات و عیب‌یابی حسی',
+    slideRef: 'اسلایدهای ۴۷ و ۴۸',
     questionOrGoal:
       'تشخیص فنجان متفاوت در دو راند آزمون مثلثی و ثبت چک‌لیست و گزارش ایرادهای خارج از رسپی.',
   },
   6: {
     id: 6,
-    code: 'DS-06',
-    shortTitle: 'کالیبراسیون صبح‌گاهی',
-    fullTitle: 'برگه کالیبراسیون صبح‌گاهی و دامنه پذیرش رسپی (Tolerance)',
-    sessionLabel: 'جلسه دوم / فصل ۸: کالیبراسیون حرفه‌ای اسپرسو',
-    slideRef: 'اسلایدهای ۵۲ تا ۵۴ و ۳۳',
+    code: code(6),
+    shortTitle: 'کالیبراسیون صبحگاهی',
+    fullTitle: 'کالیبراسیون صبحگاهی و دامنهٔ پذیرش رسپی',
+    sessionLabel: 'جلسهٔ دوم · کالیبراسیون حرفه‌ای اسپرسو',
+    slideRef: 'اسلایدهای ۳۳ و ۴۹ تا ۵۱',
     questionOrGoal:
       'تنظیم صبح‌گاهی بر اساس مرجع دیروز، دامنه پذیرش تیم و اصلاح تک‌متغیره با ثبت پیش‌بینی پیش از هر تغییر.',
   },
   7: {
     id: 7,
-    code: 'DS-07',
+    code: code(7),
     shortTitle: 'چالش ۵ شات',
     fullTitle: 'چالش کالیبراسیون در پنج شات (ارزیابی گروهی)',
-    sessionLabel: 'جلسه دوم / فصل ۸: ارزیابی عملی پایانی',
-    slideRef: 'اسلاید ۵۵',
+    sessionLabel: 'جلسهٔ دوم · چالش کالیبراسیون',
+    slideRef: 'اسلایدهای ۲ و ۴۹ تا ۵۱',
     questionOrGoal:
       'تشخیص ایراد در شات ۱، اصلاح تک‌متغیره در شات‌های ۲ و ۳، تکرار و تأیید در شات‌های ۴ و ۵ و ثبت کل دورریز قهوه.',
+  },
+  9: {
+    id: 9, code: code(9),
+    shortTitle: 'اسپرسوی خالص و اسپرسو با شیر',
+    fullTitle: 'خواندن برچسب شیر و مقایسهٔ یک رسپی با شیر و بدون شیر',
+    sessionLabel: 'جلسهٔ سوم · شناخت کاربردی شیر',
+    slideRef: 'اسلایدهای ۵۳ تا ۵۵',
+    questionOrGoal: 'شیر چه تغییری در طعم، بافت و وضوح قهوه ایجاد کرد؟',
+  },
+  10: {
+    id: 10, code: code(10),
+    shortTitle: 'میکروفوم، لاته‌آرت و رسپی شیری',
+    fullTitle: 'تمرین بخاردهی، ریزش و کالیبراسیون نوشیدنی شیری',
+    sessionLabel: 'جلسهٔ سوم · طراحی نوشیدنی شیری',
+    slideRef: 'بر پایهٔ سرفصل اسلاید ۵۲ و تمرین ۵۵',
+    questionOrGoal: 'کدام ترکیب از وزن شیر، رسپی اسپرسو و بافت فوم برای سرو مناسب است؟',
+  },
+  11: {
+    id: 11, code: code(11),
+    shortTitle: 'اجرای سفارش و تحویل شیفت',
+    fullTitle: 'چالش مستقل بار و ثبت اطلاعات برای شیفت بعد',
+    sessionLabel: 'جلسهٔ سوم · مدیریت بار',
+    slideRef: 'اسلایدهای ۲، ۵۲ و ۵۶',
+    questionOrGoal: 'نفر بعد برای تکرار همین فنجان به چه اطلاعاتی نیاز دارد؟',
   },
 };
 
@@ -334,6 +373,8 @@ export function createEmptySheet<K extends SheetId>(
   traineeName = '',
 ): SheetPayloadMap[K] {
   switch (sheetId) {
+    case 8: case 9: case 10: case 11:
+      return createPractical(sheetId, traineeName) as SheetPayloadMap[K];
     case 1:
       return createEmptySheet1(traineeName) as SheetPayloadMap[K];
     case 2:

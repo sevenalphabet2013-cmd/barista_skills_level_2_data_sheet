@@ -57,15 +57,18 @@ export async function dashboard(db, academyName) {
   return { academyName, trainees: results.map(unpack) };
 }
 
-export async function saveSheet(db, user, sheetId, data, submit) {
+export async function saveSheet(db, user, sheetId, data, submit, submittedCount) {
   // A single conditional UPDATE enforces the order and lock even for racing devices.
-  // Use the current DB values so instructor notes and simultaneous writes are preserved.
+  // Submissions are append-only. Check their count against the snapshot used to
+  // select the active exercise. Keep the 1..8 legacy cursor for keys 1..7 only,
+  // so an existing classroom database needs no migration or table rewrite.
   const change = submit
-    ? `submissions=json_set(submissions,?1,json(?2)), drafts=json_remove(drafts,?1), nextSheet=nextSheet+1`
+    ? `submissions=json_set(submissions,?1,json(?2)), drafts=json_remove(drafts,?1), nextSheet=CASE WHEN ?6 BETWEEN 1 AND 7 THEN ?6 + 1 ELSE nextSheet END`
     : 'drafts=json_set(drafts,?1,json(?2))';
   const entry = submit ? { sheetId, data, submittedAt: new Date().toISOString() } : data;
   return db.prepare(`UPDATE b2_trainees SET ${change}
-    WHERE id=?3 AND generation=?4 AND status='approved' AND nextSheet=?5
+    WHERE id=?3 AND generation=?4 AND status='approved'
+      AND (SELECT count(*) FROM json_each(submissions))=?5
       AND json_type(submissions,?1) IS NULL RETURNING *`)
-    .bind('$.' + sheetId, JSON.stringify(entry), user.id, user.generation, sheetId).first();
+    .bind('$.' + sheetId, JSON.stringify(entry), user.id, user.generation, submittedCount, ...(submit ? [sheetId] : [])).first();
 }

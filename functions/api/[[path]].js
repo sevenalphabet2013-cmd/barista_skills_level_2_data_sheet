@@ -1,7 +1,7 @@
 import { settings, workbook, dashboard, saveSheet, unpack } from '../../server/pages-db.js';
 import { approvalCode, equal, hashPassword, issueToken, readToken, throttle } from '../../server/pages-auth.js';
-import { isValidEmailFormat, validateSubmissionMinimum } from '../../src/utils/workflowRules.ts';
-import { createEmptySheet } from '../../src/data/datasheets.ts';
+import { isValidEmailFormat, validateSubmissionMinimum, getNextUnlockedSheetId, getSubmittedSheetIds } from '../../src/utils/workflowRules.ts';
+import { createEmptySheet, isSheetId } from '../../src/data/datasheets.ts';
 
 const json = (body, status=200) => Response.json(body, {
   status, headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' },
@@ -123,11 +123,13 @@ async function route(request, env) {
       .bind(user.id,user.generation).first();
     if (!row) return denied();
     if (route === 'GET /trainee/workbook') return json({workbook:workbook(row,academyName)});
-    const sheet = /^(PUT \/trainee\/draft|POST \/trainee\/submit)\/([1-7])$/.exec(route);
-    if (!sheet) return missing();
+    const sheet = /^(PUT \/trainee\/draft|POST \/trainee\/submit)\/([1-9]\d?)$/.exec(route);
+    if (!sheet || !isSheetId(Number(sheet[2]))) return missing();
     const id = Number(sheet[2]);
-    if (row.nextSheet < id) return fail(403,'ابتدا تمرین قبلی را ثبت نهایی کنید.');
-    if (row.nextSheet > id) return fail(409,'تمرین قبلاً ثبت نهایی شده است.');
+    const submitted = getSubmittedSheetIds(JSON.parse(row.submissions));
+    if (submitted.includes(id)) return fail(409,'تمرین قبلاً ثبت نهایی شده است.');
+    if (getNextUnlockedSheetId(submitted, JSON.parse(row.drafts)) !== id)
+      return fail(403,'ابتدا تمرین فعال را ثبت نهایی کنید.');
     const { data } = body;
     if (!matches(data,createEmptySheet(id))) return invalid();
     if (new TextEncoder().encode(JSON.stringify(data)).length > 65536) return fail(413,'حجم فرم بیش از حد مجاز است.');
@@ -136,7 +138,7 @@ async function route(request, env) {
       const result = validateSubmissionMinimum(id,data);
       if (!result.valid) return fail(400,result.error);
     }
-    const saved = await saveSheet(db,user,id,data,submit);
+    const saved = await saveSheet(db,user,id,data,submit,submitted.length);
     if (!saved) return fail(409,'وضعیت تمرین تغییر کرده است. دوباره وارد شوید.');
     return json({workbook:workbook(saved,academyName)});
   }
@@ -151,7 +153,7 @@ async function route(request, env) {
     await db.prepare('UPDATE b2_settings SET academyName=?1 WHERE id=1').bind(name).run();
     return json({academyName:name,dashboard:await dashboard(db,name)});
   }
-  const note = /^PUT \/instructor\/trainees\/([a-f\d-]+)\/note\/([1-7])$/.exec(route);
+  const note = /^PUT \/instructor\/trainees\/([a-f\d-]+)\/note\/([1-9]\d?)$/.exec(route);
   let changed;
   if (action) {
     const approve = action[2] === 'approve';
@@ -162,7 +164,7 @@ async function route(request, env) {
     // A duplicate click or retry must not rotate an issued code or invalidate a student session.
     if (!changed) changed = await db.prepare('SELECT * FROM b2_trainees WHERE id=?1 AND status=?2')
       .bind(action[1],target).first();
-  } else if (note) {
+  } else if (note && isSheetId(Number(note[2]))) {
     changed = await db.prepare('UPDATE b2_trainees SET instructorNotes=json_set(instructorNotes,?1,?2) WHERE id=?3 RETURNING *')
       .bind('$.' + note[2],clean(body.note).slice(0,1000),note[1]).first();
   } else return missing();

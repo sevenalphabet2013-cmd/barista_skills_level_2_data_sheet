@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import type { Request, Response, NextFunction } from 'express';
+import { isSheetId } from './src/data/datasheets.ts';
 import type { SheetId } from './src/types/barista.ts';
 import {
   approveTraineeRequest,
@@ -33,8 +34,7 @@ function extractBearerToken(req: Request): string | undefined {
 
 function parseSheetIdParam(raw: string): SheetId | null {
   const n = Number(raw);
-  if (!Number.isInteger(n) || n < 1 || n > 7) return null;
-  return n as SheetId;
+  return isSheetId(n) ? n : null;
 }
 
 function requireInstructor(req: Request, res: Response, next: NextFunction): void {

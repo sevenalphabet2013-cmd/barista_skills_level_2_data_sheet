@@ -1,5 +1,5 @@
 import type { ExerciseStatus, SheetId } from '../types/barista';
-import { SHEET_IDS } from '../data/datasheets.ts';
+import { SHEET_IDS, sheetNumber } from '../data/datasheets.ts';
 
 export function getSubmittedSheetIds(
   submissions: Partial<Record<SheetId, unknown>> | undefined,
@@ -8,23 +8,29 @@ export function getSubmittedSheetIds(
   return SHEET_IDS.filter((id) => Boolean(submissions[id]));
 }
 
-export function getNextUnlockedSheetId(submittedIds: SheetId[]): SheetId | null {
-  for (const id of SHEET_IDS) {
-    if (!submittedIds.includes(id)) {
-      return id;
-    }
-  }
-  return null;
+type Drafts = Partial<Record<SheetId, unknown>>;
+
+// Keep existing students on the exercise they were doing. Once the original
+// sequence is complete, the four new exercises are available in course order.
+export function isContinuingPreviousEdition(submitted: SheetId[], drafts?: Drafts) {
+  return !submitted.includes(8) && !submitted.includes(7) &&
+    (submitted.includes(3) || Boolean(drafts?.[3]));
+}
+
+export function getNextUnlockedSheetId(submittedIds: SheetId[], drafts?: Drafts): SheetId | null {
+  const continuing = isContinuingPreviousEdition(submittedIds, drafts);
+  return SHEET_IDS.find(id => (!continuing || id <= 7) && !submittedIds.includes(id)) ?? null;
 }
 
 export function getExerciseStatus(
   sheetId: SheetId,
   submittedIds: SheetId[],
+  drafts?: Drafts,
 ): ExerciseStatus {
   if (submittedIds.includes(sheetId)) {
     return 'completed';
   }
-  const nextUnlocked = getNextUnlockedSheetId(submittedIds);
+  const nextUnlocked = getNextUnlockedSheetId(submittedIds, drafts);
   if (nextUnlocked === sheetId) {
     return 'active';
   }
@@ -74,7 +80,7 @@ export function validateSubmissionMinimum(
     return {
       valid: false,
       filledCount,
-      error: `پیش از ثبت نهایی تمرین ${sheetId}، لطفاً حداقل ۳ فیلد از داده‌های آزمایش را تکمیل کنید.`,
+      error: `پیش از ثبت نهایی تمرین ${sheetNumber(sheetId)}، لطفاً حداقل ۳ فیلد از داده‌های آزمایش را تکمیل کنید.`,
     };
   }
   return { valid: true, filledCount };
@@ -123,7 +129,7 @@ export function buildApprovalEmailHref(params: {
     `لینک ورود مستقیم:`,
     directLink,
     '',
-    'لطفاً تمرین‌ها را به ترتیب از تمرین ۱ تا ۷ تکمیل و ثبت نهایی کنید.',
+    'لطفاً از تمرین فعال در کاربرگ شروع کنید و برگه‌ها را به ترتیب ثبت نهایی کنید.',
   ].join('\n');
 
   return `mailto:${encodeURIComponent(params.email.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

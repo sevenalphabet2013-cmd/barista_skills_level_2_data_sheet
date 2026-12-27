@@ -1,3 +1,5 @@
+import { PracticalPrint } from './PracticalPrint';
+import { createPractical, PRACTICALS } from '../../data/practicals';
 import React from 'react';
 import { ArrowRight, Printer } from 'lucide-react';
 import type {
@@ -19,13 +21,23 @@ import {
   createEmptySheet5,
   createEmptySheet6,
   createEmptySheet7,
-  DEFAULT_ACADEMY_NAME,
+  DEFAULT_ACADEMY_NAME, SHEET_IDS, SHEET_METADATA, sheetCount, sheetNumber,
 } from '../../data/datasheets';
 import {
   mapTimeToSvgY,
   parseNumericInput,
   toPersianDigits,
 } from '../../utils/baristaMath';
+
+const reminders = {
+  1: 'شات پرت را حذف نکنید. علت احتمالی را بنویسید و با سه تکرار فقط یک انتخاب موقت انجام دهید.',
+  2: 'کدهای سه‌رقمی و دمای نزدیک را رعایت کنید. EY میانگین کل بستر است. برای تصمیم نهایی هر دو پروفایل را بچشید.',
+  3: 'سختی و قلیائیت را بر حسب ppm معادل CaCO₃ ثبت کنید. کلرید و کلر آزاد دو شاخص جداگانه‌اند.',
+  4: 'این برگه تمرین کلاسی با الهام از CVA است. پیش از شنیدن نظر گروه، ارزیابی فردی را تحویل دهید.',
+  5: 'احتمال پاسخ درست با حدس یک‌سوم است. برای انتخاب منو، دو رسپی را دوباره بدون برچسب بچشید.',
+  6: 'ابتدا تکرار وزن و جریان را بررسی کنید. اگر طعم و اعداد در محدوده‌اند، رسپی را تکرار و ثبت کنید.',
+  7: 'شات‌های چهارم و پنجم را برای تکرار و تأیید نگه دارید. مجموع دورریز قهوه را در پایان ثبت کنید.',
+};
 
 interface A4PrintViewProps {
   traineeName: string;
@@ -112,84 +124,15 @@ export function A4PrintView({
     })
     .filter((p): p is { x: number; y: number } => p !== null);
 
-  return (
-    <div className="min-h-screen bg-[#E2E8F0]">
-      {/* Print Preview Toolbar (Screen Only) */}
-      <div className="no-print sticky top-0 z-40 bg-[#131C2E] text-white border-b border-slate-700 px-4 py-3">
-        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <ArrowRight className="w-4 h-4" />
-              بازگشت به برنامه
-            </button>
-            <div>
-              <div className="text-sm font-bold">
-                نسخه چاپی A4 — {traineeName}
-              </div>
-              <div className="text-[11px] text-slate-300">
-                {traineeEmail} · {toPersianDigits(Object.keys(submissions).length)} از ۷ تمرین ثبت‌شده
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={printAll}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#131C2E] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
-          >
-            <Printer className="w-4 h-4" />
-            چاپ / ذخیره PDF (همه ۷ صفحه A4)
-          </button>
-        </div>
-      </div>
-
-      {/* 7 A4 Sheets */}
-      <div className="a4-sheets-wrapper">
-        {/* ==================== SHEET 1 ==================== */}
-        <section id="print-sheet-1" className="a4-sheet-container">
-          <div className="no-print flex justify-between items-center mb-1.5 px-1">
-            <span className="text-xs font-bold text-slate-700">
-              صفحه ۱ از ۷ — دیتاشیت ۱ {submissions[1] ? '(ثبت‌شده)' : '(خام)'}
-            </span>
-            <button
-              type="button"
-              onClick={() => printSingle('print-sheet-1')}
-              className="text-xs font-bold text-[#1E293B] bg-white hover:bg-[#FEF9C3] border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer"
-            >
-              چاپ فقط همین برگه (A4)
-            </button>
-          </div>
-          <article className="a4-sheet">
-            <div className="flex flex-col gap-3">
-              <div className="bg-[#1E293B] text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-[#FACC15]">
-                <div>
-                  <div className="flex items-center gap-2 text-[10px] text-[#FACC15] font-semibold mb-0.5">
-                    <span>{headerLabel}</span>
-                    <span>•</span>
-                    <span>جلسه اول / فصل ۲: آسیاب و آماده‌سازی بستر قهوه</span>
-                  </div>
-                  <h2 className="text-base font-extrabold">
-                    دیتاشیت ۱: آزمایش تکرارپذیری آماده‌سازی بستر قهوه (روش معمول در برابر WDT)
-                  </h2>
-                </div>
-                <div className="bg-[#FACC15] text-[#131C2E] rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
-                  <div className="text-[9px] font-bold">کد برگه</div>
-                  <div className="text-sm font-black">DS-01</div>
-                </div>
-              </div>
-
+  function content(id: SheetId) {
+    switch (id) {
+      case 1: return (<>
               <div className="bg-[#FEF9C3] border-r-4 border-[#FACC15] rounded-lg px-3 py-1.5 text-[11px] text-[#1E293B] flex items-center justify-between gap-2">
                 <div>
                   <span className="font-extrabold">پرسش آزمون: </span>
-                  کدام روش توزیع روی همین آسیاب و بسکت، تکرارپذیری بهتر، بازده استخراج (EY) بالاتر و طعم نزدیک‌تر به هدف ایجاد می‌کند؟
+                  کدام روش توزیع روی همین آسیاب و بسکت، نوسان کمتر، بازده استخراج بالاتر و طعم نزدیک‌تر به هدف ایجاد می‌کند؟
+                  <p className="mt-1">هر روش را سه بار به تناوب اجرا کنید. فقط روش توزیع را تغییر دهید. دامنهٔ زمان را از اختلاف بیشترین و کمترین زمان هر روش به دست آورید و سپس نمونه‌ها را کور بچشید.</p>
                 </div>
-                <span className="text-[9.5px] font-bold bg-white/80 px-2 py-0.5 rounded border border-amber-300 whitespace-nowrap">
-                  اسلایدهای ۱۸، ۱۹، ۲۵، ۲۷
-                </span>
               </div>
 
               <div className="border border-slate-300 rounded-lg p-2.5 bg-slate-50/70 text-[10.5px]">
@@ -238,7 +181,7 @@ export function A4PrintView({
                   <div className="bg-white border border-amber-300 rounded-md px-2.5 py-1.5">
                     <span className="font-bold">روش B (WDT): </span>
                     <span className="text-slate-500">عمق: </span>
-                    <Val v={s1.methodBDepth} /> · <span className="text-slate-500">الگو: </span>
+                    <Val v={s1.methodBDepth} fallback="..................." /> · <span className="text-slate-500">الگو: </span>
                     <Val v={s1.methodBPattern} />
                   </div>
                 </div>
@@ -392,47 +335,9 @@ export function A4PrintView({
                   {s1.conclusionReason}
                 </div>
               </div>
-            </div>
-            <footer className="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
-              <span>سه تکرار برای مشاهده نوسان کافی است نه نتیجه آماری قطعی؛ در شرایط ثابت، EY بالاتر و پراکندگی کمتر نشانه جریان یکنواخت‌تر است.</span>
-              <span className="font-bold text-[#1E293B]">صفحه ۱ از ۷</span>
-            </footer>
-          </article>
-        </section>
-
-        {/* ==================== SHEET 2 ==================== */}
-        <section id="print-sheet-2" className="a4-sheet-container">
-          <div className="no-print flex justify-between items-center mb-1.5 px-1">
-            <span className="text-xs font-bold text-slate-700">
-              صفحه ۲ از ۷ — دیتاشیت ۲ {submissions[2] ? '(ثبت‌شده)' : '(خام)'}
-            </span>
-            <button
-              type="button"
-              onClick={() => printSingle('print-sheet-2')}
-              className="text-xs font-bold text-[#1E293B] bg-white hover:bg-[#FEF9C3] border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer"
-            >
-              چاپ فقط همین برگه (A4)
-            </button>
-          </div>
-          <article className="a4-sheet">
-            <div className="flex flex-col gap-2.5">
-              <div className="bg-[#1E293B] text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-[#FACC15]">
-                <div>
-                  <div className="flex items-center gap-2 text-[10px] text-[#FACC15] font-semibold mb-0.5">
-                    <span>{headerLabel}</span>
-                    <span>•</span>
-                    <span>جلسه اول / فصل ۳: پروفایل و رفراکتومتری</span>
-                  </div>
-                  <h2 className="text-base font-extrabold">
-                    دیتاشیت ۲: آزمایش مقایسه پروفایل‌های عصاره‌گیری با رفراکتومتر
-                  </h2>
-                </div>
-                <div className="bg-[#FACC15] text-[#131C2E] rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
-                  <div className="text-[9px] font-bold">کد برگه</div>
-                  <div className="text-sm font-black">DS-02</div>
-                </div>
-              </div>
-
+      </>);
+      case 2: return (<>
+              <p className="print-overview">پروفایل پایهٔ ۹ بار ثابت را با یک پروفایل مدرن مقایسه کنید. مشخص کنید یک متغیر را می‌سنجید یا دو رسپی کامل را. برای هر پروفایل دو شات بگیرید. در شات تأییدی فقط یک تغییر را ثبت کنید.</p>
               <div className="grid grid-cols-12 gap-2.5 text-[10px]">
                 <div className="col-span-7 border border-slate-300 rounded-lg p-2.5 bg-slate-50/70 space-y-1.5">
                   <div className="font-extrabold text-[#1E293B]">۱. طراحی آزمون و متغیرهای ثابت</div>
@@ -461,9 +366,9 @@ export function A4PrintView({
                   <div className="flex items-center gap-1.5"><PrintBox checked={s2.checklistZeroDistilled} /> صفر کردن با آب مقطر در دمای پایدار</div>
                   <div className="flex items-center gap-1.5"><PrintBox checked={s2.checklistWeighStir} /> وزن کردن کل شات و هم‌زدن کامل</div>
                   <div className="flex items-center gap-1.5">
-                    <PrintBox checked={s2.checklistSyringeFilter} /> فیلتر سرنگی یکسان ({s2.syringeFilterMode === 'always' ? 'همیشه فیلتر' : s2.syringeFilterMode === 'never' ? 'هرگز فیلتر' : '—'})
+                    <PrintBox checked={s2.checklistSyringeFilter} /> فیلتر سرنگی یکسان ({s2.syringeFilterMode === 'always' ? 'همه' : s2.syringeFilterMode === 'never' ? 'هیچ‌کدام' : 'همه / هیچ‌کدام'})
                   </div>
-                  <div className="flex items-center gap-1.5"><PrintBox checked={s2.checklistStableTemp} /> دمای پایدار نمونه و میانگین ۲–۳ خوانش</div>
+                  <div className="flex items-center gap-1.5"><PrintBox checked={s2.checklistStableTemp} /> دمای پایدار، منشور تمیز و خشک و میانگین ۲ تا ۳ خوانش</div>
                 </div>
               </div>
 
@@ -473,11 +378,11 @@ export function A4PrintView({
                     <th style={{ width: '13%' }}>پروفایل / شات</th>
                     <th style={{ width: '8%' }}>کد کور</th>
                     <th style={{ width: '8%' }}>آسیاب</th>
-                    <th style={{ width: '7%' }}>دوز</th>
-                    <th style={{ width: '8%' }}>خروجی</th>
+                    <th style={{ width: '7%' }}>دوز (g)</th>
+                    <th style={{ width: '8%' }}>خروجی (g)</th>
                     <th style={{ width: '8%' }}>نسبت</th>
-                    <th style={{ width: '10%' }}>زمان/مکث</th>
-                    <th style={{ width: '9%' }}>دبی</th>
+                    <th style={{ width: '10%' }}>زمان و مکث (s)</th>
+                    <th style={{ width: '9%' }}>دبی (ml/s)</th>
                     <th style={{ width: '19%' }}>خوانش TDS و میانگین</th>
                     <th style={{ width: '10%' }}>EY (%)</th>
                   </tr>
@@ -544,53 +449,15 @@ export function A4PrintView({
                     <span className="inline-flex items-center gap-1"><PrintBox checked={s2.selectedProfile === 'base'} /> پروفایل پایه</span>
                     <span className="inline-flex items-center gap-1"><PrintBox checked={s2.selectedProfile === 'modern'} /> پروفایل مدرن</span>
                   </div>
-                  <div className="flex-1 text-left">
-                    <strong>پرسش روز دوم: </strong>
+                  <div className="flex-1 border-b border-dotted border-slate-400">
+                    <strong>پرسش برای روز دوم　</strong>
                     {s2.day2Question}
                   </div>
                 </div>
               </div>
-            </div>
-            <footer className="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
-              <span>EY میانگین کل کیک است و تضمین طعم نیست؛ داور نهایی فنجان است.</span>
-              <span className="font-bold text-[#1E293B]">صفحه ۲ از ۷</span>
-            </footer>
-          </article>
-        </section>
-
-        {/* ==================== SHEET 3 ==================== */}
-        <section id="print-sheet-3" className="a4-sheet-container">
-          <div className="no-print flex justify-between items-center mb-1.5 px-1">
-            <span className="text-xs font-bold text-slate-700">
-              صفحه ۳ از ۷ — دیتاشیت ۳ {submissions[3] ? '(ثبت‌شده)' : '(خام)'}
-            </span>
-            <button
-              type="button"
-              onClick={() => printSingle('print-sheet-3')}
-              className="text-xs font-bold text-[#1E293B] bg-white hover:bg-[#FEF9C3] border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer"
-            >
-              چاپ فقط همین برگه (A4)
-            </button>
-          </div>
-          <article className="a4-sheet">
-            <div className="flex flex-col gap-3.5">
-              <div className="bg-[#1E293B] text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-[#FACC15]">
-                <div>
-                  <div className="flex items-center gap-2 text-[10px] text-[#FACC15] font-semibold mb-0.5">
-                    <span>{headerLabel}</span>
-                    <span>•</span>
-                    <span>جلسه دوم / فصل ۵: آب و تأثیر آن بر کیفیت اسپرسو</span>
-                  </div>
-                  <h2 className="text-base font-extrabold">
-                    دیتاشیت ۳: ارزیابی آب ورودی دستگاه و مقایسه حسی دو آب با TDS یکسان
-                  </h2>
-                </div>
-                <div className="bg-[#FACC15] text-[#131C2E] rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
-                  <div className="text-[9px] font-bold">کد برگه</div>
-                  <div className="text-sm font-black">DS-03</div>
-                </div>
-              </div>
-
+      </>);
+      case 3: return (<>
+              <p className="print-overview">بازه‌های جدول نمونه‌ای از مشخصات لامارزوکو هستند. برای سنجش تطابق، راهنمای مدل دستگاه را بررسی کنید. از عدد TDS به‌تنهایی نمی‌توان سختی و قلیائیت را تعیین کرد.</p>
               <div className="grid grid-cols-3 gap-3 border border-slate-300 rounded-lg p-2.5 bg-slate-50/70 text-[10.5px]">
                 <div><strong>تاریخ پایش: </strong>{s3.monitoringDate}</div>
                 <div><strong>آخرین تعویض فیلتر: </strong>{s3.lastFilterChange}</div>
@@ -614,7 +481,7 @@ export function A4PrintView({
                     { k: 'totalHardness' as const, t: 'سختی کل (CaCO₃)', r: '۷۰ تا ۱۰۰', u: 'احتمال رسوب کنار قلیائیت', l: '46.6%', w: '20%', c: '#1E293B' },
                     { k: 'alkalinity' as const, t: 'قلیائیت (CaCO₃)', r: '۴۰ تا ۸۰', u: 'ظرفیت بافری و اسیدیته', l: '26.6%', w: '26.7%', c: '#FACC15' },
                     { k: 'chloride' as const, t: 'کلرید (Cl⁻)', r: 'تا ۳۰', u: 'خطر خوردگی دستگاه', l: '0%', w: '20%', c: '#D97706' },
-                    { k: 'freeChlorine' as const, t: 'کلر آزاد', r: '۰ (عدم حضور)', u: 'طعم و بوی نامطلوب' },
+                    { k: 'freeChlorine' as const, t: 'کلر آزاد', r: 'طبق راهنمای مدل', u: 'اندازه‌گیری با کیت' },
                   ].map((p) => (
                     <tr key={p.k}>
                       <td className="font-bold text-[#1E293B]">{p.t}</td>
@@ -626,7 +493,7 @@ export function A4PrintView({
                             <div className="absolute top-0 bottom-0 rounded" style={{ left: p.l, width: p.w, backgroundColor: p.c }} />
                           </div>
                         ) : (
-                          <span className="text-[9px] text-slate-500">باید کاملاً حذف شده باشد</span>
+                          <span className="text-[9px] text-slate-500">جدا از کلرید بسنجید</span>
                         )}
                       </td>
                       <td className="text-[9.5px]">{p.u}</td>
@@ -646,7 +513,7 @@ export function A4PrintView({
 
               <div className="border-2 border-[#1E293B] rounded-xl p-3.5 bg-[#FAF9F6] space-y-3">
                 <h3 className="text-xs font-extrabold text-[#1E293B]">
-                  بخش ۲: آزمون مقایسه حسی دو آب (TDS مشابه، قلیائیت متفاوت)
+                  بخش ۲: آزمون مقایسهٔ حسی دو آب با TDS مشابه و قلیائیت متفاوت
                 </h3>
                 <div className="grid grid-cols-2 gap-3.5 text-[10px]">
                   {[
@@ -656,7 +523,7 @@ export function A4PrintView({
                     <div key={title} className="bg-white border border-slate-300 rounded-lg p-3 space-y-2">
                       <div className="flex justify-between border-b border-slate-200 pb-1">
                         <span className="font-extrabold text-[#1E293B]">{title}</span>
-                        <span>کد کور: <strong>{sample.blindCode}</strong></span>
+                        <span>کد کور　<strong>{sample.blindCode || "....................."}</strong></span>
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div className="bg-slate-50 p-1.5 rounded border border-slate-200">
@@ -687,47 +554,9 @@ export function A4PrintView({
                   </div>
                 </div>
               </div>
-            </div>
-            <footer className="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
-              <span>اسلایدهای ۳۹ تا ۴۱ — سختی و قلیائیت بر حسب ppm CaCO₃ ثبت می‌شوند.</span>
-              <span className="font-bold text-[#1E293B]">صفحه ۳ از ۷</span>
-            </footer>
-          </article>
-        </section>
-
-        {/* ==================== SHEET 4 ==================== */}
-        <section id="print-sheet-4" className="a4-sheet-container">
-          <div className="no-print flex justify-between items-center mb-1.5 px-1">
-            <span className="text-xs font-bold text-slate-700">
-              صفحه ۴ از ۷ — دیتاشیت ۴ {submissions[4] ? '(ثبت‌شده)' : '(خام)'}
-            </span>
-            <button
-              type="button"
-              onClick={() => printSingle('print-sheet-4')}
-              className="text-xs font-bold text-[#1E293B] bg-white hover:bg-[#FEF9C3] border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer"
-            >
-              چاپ فقط همین برگه (A4)
-            </button>
-          </div>
-          <article className="a4-sheet">
-            <div className="flex flex-col gap-2.5">
-              <div className="bg-[#1E293B] text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-[#FACC15]">
-                <div>
-                  <div className="flex items-center gap-2 text-[10px] text-[#FACC15] font-semibold mb-0.5">
-                    <span>{headerLabel}</span>
-                    <span>•</span>
-                    <span>جلسه دوم / فصل ۶: ارزیابی حسی تخصصی اسپرسو</span>
-                  </div>
-                  <h2 className="text-base font-extrabold">
-                    دیتاشیت ۴: فرم ارزیابی حسی کور دو اسپرسو (چارچوب CVA)
-                  </h2>
-                </div>
-                <div className="bg-[#FACC15] text-[#131C2E] rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
-                  <div className="text-[9px] font-bold">کد برگه</div>
-                  <div className="text-sm font-black">DS-04</div>
-                </div>
-              </div>
-
+      </>);
+      case 4: return (<>
+              <p className="print-overview">دو فنجان با کد سه‌رقمی را هم بزنید و در دمای نزدیک بچشید. نمرهٔ صفر یعنی حس نشد و ۱۵ یعنی بسیار شدید. بین نمونه‌ها مکث کنید و آب بنوشید. توصیف را پیش از قضاوت بنویسید.</p>
               <div className="grid grid-cols-12 gap-2 border border-slate-300 rounded-lg p-2 bg-slate-50/70 text-[10.5px]">
                 <div className="col-span-4"><strong>نام ارزیاب: </strong>{s4.evaluatorName}</div>
                 <div className="col-span-3"><strong>تاریخ: </strong>{s4.date}</div>
@@ -738,8 +567,8 @@ export function A4PrintView({
                 <thead>
                   <tr>
                     <th style={{ width: '26%' }}>مرحله و ویژگی حسی</th>
-                    <th style={{ width: '37%' }}>نمونه اول — کد: {s4.sample1.code || '---'}</th>
-                    <th style={{ width: '37%' }}>نمونه دوم — کد: {s4.sample2.code || '---'}</th>
+                    <th style={{ width: '37%' }}>نمونه اول — کد <span className="print-code">{s4.sample1.code}</span></th>
+                    <th style={{ width: '37%' }}>نمونه دوم — کد <span className="print-code">{s4.sample2.code}</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -807,47 +636,9 @@ export function A4PrintView({
                   <div className="flex-1"><strong>دلیل انتخاب: </strong>{s4.selectionReason}</div>
                 </div>
               </div>
-            </div>
-            <footer className="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
-              <span>این فرم در چارچوب تفکیک توصیف/قضاوت CVA تنظیم شده است.</span>
-              <span className="font-bold text-[#1E293B]">صفحه ۴ از ۷</span>
-            </footer>
-          </article>
-        </section>
-
-        {/* ==================== SHEET 5 ==================== */}
-        <section id="print-sheet-5" className="a4-sheet-container">
-          <div className="no-print flex justify-between items-center mb-1.5 px-1">
-            <span className="text-xs font-bold text-slate-700">
-              صفحه ۵ از ۷ — دیتاشیت ۵ {submissions[5] ? '(ثبت‌شده)' : '(خام)'}
-            </span>
-            <button
-              type="button"
-              onClick={() => printSingle('print-sheet-5')}
-              className="text-xs font-bold text-[#1E293B] bg-white hover:bg-[#FEF9C3] border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer"
-            >
-              چاپ فقط همین برگه (A4)
-            </button>
-          </div>
-          <article className="a4-sheet">
-            <div className="flex flex-col gap-3">
-              <div className="bg-[#1E293B] text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-[#FACC15]">
-                <div>
-                  <div className="flex items-center gap-2 text-[10px] text-[#FACC15] font-semibold mb-0.5">
-                    <span>{headerLabel}</span>
-                    <span>•</span>
-                    <span>جلسه دوم / فصل ۷: تشریح شات و عیب‌یابی حسی</span>
-                  </div>
-                  <h2 className="text-base font-extrabold">
-                    دیتاشیت ۵: آزمون مثلثی (Triangulation) و فرم عیب‌یابی خارج از رسپی
-                  </h2>
-                </div>
-                <div className="bg-[#FACC15] text-[#131C2E] rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
-                  <div className="text-[9px] font-bold">کد برگه</div>
-                  <div className="text-sm font-black">DS-05</div>
-                </div>
-              </div>
-
+      </>);
+      case 5: return (<>
+              <p className="print-overview">در هر دور، دو فنجان از یک رسپی و یک فنجان از رسپی دیگر است. از چپ به راست بچشید. کد هر سه فنجان را بنویسید و فقط یکی را به‌عنوان نمونهٔ متفاوت علامت بزنید.</p>
               <div className="border border-slate-300 rounded-xl p-3 bg-slate-50/50 space-y-2.5 text-[10px]">
                 <div className="flex justify-between font-bold text-[#1E293B]">
                   <span>بخش ۱: آزمون مثلثی برای تشخیص تفاوت</span>
@@ -874,19 +665,19 @@ export function A4PrintView({
                         ].map((cup) => (
                           <div key={cup.key} className="border border-slate-200 rounded p-1.5 bg-slate-50">
                             <div className="text-[8.5px] text-slate-500">{cup.lbl}</div>
-                            <div className="font-black text-[#1E293B] text-xs">{cup.code || '—'}</div>
+                            <div className="font-black text-[#1E293B] min-h-7 text-xs">{cup.code}</div>
                             <div className="text-[8.5px] mt-0.5 inline-flex items-center gap-1" dir="rtl">
                               <PrintBox checked={r.oddCup === cup.key} /> متفاوت
                             </div>
                           </div>
                         ))}
                       </div>
-                      <div><strong>نشانه حسی تفاوت: </strong>{r.sensoryCue}</div>
+                      <div className="min-h-12"><strong>نشانهٔ حسی تفاوت　</strong>{r.sensoryCue}</div>
                     </div>
                   ))}
                 </div>
                 <div className="bg-white border border-slate-200 rounded p-2">
-                  <strong>مقایسه ترجیحی پس از بازگشایی کدها: </strong>
+                  <strong className="block min-h-9">ترجیح پس از چشیدن دوباره بدون برچسب </strong>
                   {s5.postTestPreference}
                 </div>
               </div>
@@ -922,7 +713,7 @@ export function A4PrintView({
                   </tbody>
                 </table>
                 <div className="bg-[#FAF9F6] border border-slate-300 rounded-lg p-2.5 space-y-1.5">
-                  <div className="font-extrabold text-[#1E293B]">فرم رسمی ثبت گزارش ایراد</div>
+                  <div className="font-extrabold text-[#1E293B]">ثبت گزارش ایراد</div>
                   <div className="grid grid-cols-3 gap-2">
                     <div><strong>نمونه مرجع: </strong>{s5.reportRefSample}</div>
                     <div><strong>تاریخ محموله: </strong>{s5.reportBatchDate}</div>
@@ -933,47 +724,9 @@ export function A4PrintView({
                   </div>
                 </div>
               </div>
-            </div>
-            <footer className="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
-              <span>اسلایدهای ۴۹ تا ۵۱ — نمونه مرجع، تاریخ محموله، شرایط آزمون و توصیف حسی را کنار هم ثبت کنید.</span>
-              <span className="font-bold text-[#1E293B]">صفحه ۵ از ۷</span>
-            </footer>
-          </article>
-        </section>
-
-        {/* ==================== SHEET 6 ==================== */}
-        <section id="print-sheet-6" className="a4-sheet-container">
-          <div className="no-print flex justify-between items-center mb-1.5 px-1">
-            <span className="text-xs font-bold text-slate-700">
-              صفحه ۶ از ۷ — دیتاشیت ۶ {submissions[6] ? '(ثبت‌شده)' : '(خام)'}
-            </span>
-            <button
-              type="button"
-              onClick={() => printSingle('print-sheet-6')}
-              className="text-xs font-bold text-[#1E293B] bg-white hover:bg-[#FEF9C3] border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer"
-            >
-              چاپ فقط همین برگه (A4)
-            </button>
-          </div>
-          <article className="a4-sheet">
-            <div className="flex flex-col gap-2.5">
-              <div className="bg-[#1E293B] text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-[#FACC15]">
-                <div>
-                  <div className="flex items-center gap-2 text-[10px] text-[#FACC15] font-semibold mb-0.5">
-                    <span>{headerLabel}</span>
-                    <span>•</span>
-                    <span>جلسه دوم / فصل ۸: کالیبراسیون حرفه‌ای اسپرسو</span>
-                  </div>
-                  <h2 className="text-base font-extrabold">
-                    دیتاشیت ۶: برگه کالیبراسیون صبح‌گاهی و دامنه پذیرش رسپی (Tolerance)
-                  </h2>
-                </div>
-                <div className="bg-[#FACC15] text-[#131C2E] rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
-                  <div className="text-[9px] font-bold">کد برگه</div>
-                  <div className="text-sm font-black">DS-06</div>
-                </div>
-              </div>
-
+      </>);
+      case 6: return (<>
+              <p className="print-overview">دامنه‌های نمونه را با تیم خود بازبینی کنید. زمان را از شروع پمپ بگیرید. اگر وزن و جریان تکرار نمی‌شوند، ابتدا دوز و بستر را بررسی کنید. برای هر تغییر یک پیش‌بینی بنویسید.</p>
               <div className="grid grid-cols-4 gap-2 border border-slate-300 rounded-lg p-2 bg-slate-50/70 text-[10px]">
                 <div><strong>باریستا: </strong>{s6.baristaName}</div>
                 <div><strong>تاریخ/شیفت: </strong>{s6.dateAndShift}</div>
@@ -1014,7 +767,7 @@ export function A4PrintView({
                     <td className="text-center text-[9px]">۳۹ — ۴۰ — ۴۱</td>
                   </tr>
                   <tr>
-                    <td className="font-bold">زمان (s)</td>
+                    <td className="font-bold">زمان از شروع پمپ (s)</td>
                     <td className="text-center">{s6.time.yesterdayRef}</td>
                     <td className="text-center">{s6.time.todayTarget}</td>
                     <td className="text-center">{s6.time.toleranceRange}</td>
@@ -1032,9 +785,9 @@ export function A4PrintView({
                   <tr>
                     <th style={{ width: '13%' }}>مرحله</th>
                     <th style={{ width: '8%' }}>آسیاب</th>
-                    <th style={{ width: '7%' }}>دوز</th>
-                    <th style={{ width: '8%' }}>خروجی</th>
-                    <th style={{ width: '7%' }}>زمان</th>
+                    <th style={{ width: '7%' }}>دوز (g)</th>
+                    <th style={{ width: '8%' }}>خروجی (g)</th>
+                    <th style={{ width: '7%' }}>زمان (s)</th>
                     <th style={{ width: '28%' }}>مشاهده جریان و توصیف حسی</th>
                     <th style={{ width: '29%' }}>تک‌تغییر بعدی و نتیجه مورد انتظار</th>
                   </tr>
@@ -1079,47 +832,9 @@ export function A4PrintView({
                   {s6.teamHandoffNotes}
                 </div>
               </div>
-            </div>
-            <footer className="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
-              <span>اسلایدهای ۵۲ تا ۵۴ و ۳۳ — تنظیم صبح‌گاهی را همیشه با طعم هدف و مرجع دیروز آغاز کنید.</span>
-              <span className="font-bold text-[#1E293B]">صفحه ۶ از ۷</span>
-            </footer>
-          </article>
-        </section>
-
-        {/* ==================== SHEET 7 ==================== */}
-        <section id="print-sheet-7" className="a4-sheet-container">
-          <div className="no-print flex justify-between items-center mb-1.5 px-1">
-            <span className="text-xs font-bold text-slate-700">
-              صفحه ۷ از ۷ — دیتاشیت ۷ {submissions[7] ? '(ثبت‌شده)' : '(خام)'}
-            </span>
-            <button
-              type="button"
-              onClick={() => printSingle('print-sheet-7')}
-              className="text-xs font-bold text-[#1E293B] bg-white hover:bg-[#FEF9C3] border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer"
-            >
-              چاپ فقط همین برگه (A4)
-            </button>
-          </div>
-          <article className="a4-sheet">
-            <div className="flex flex-col gap-3">
-              <div className="bg-[#1E293B] text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-[#FACC15]">
-                <div>
-                  <div className="flex items-center gap-2 text-[10px] text-[#FACC15] font-semibold mb-0.5">
-                    <span>{headerLabel}</span>
-                    <span>•</span>
-                    <span>جلسه دوم / فصل ۸: ارزیابی عملی پایانی</span>
-                  </div>
-                  <h2 className="text-base font-extrabold">
-                    دیتاشیت ۷: چالش کالیبراسیون در پنج شات (ارزیابی گروهی)
-                  </h2>
-                </div>
-                <div className="bg-[#FACC15] text-[#131C2E] rounded-lg px-2.5 py-1.5 text-center leading-tight shrink-0 mr-2">
-                  <div className="text-[9px] font-bold">سقف شات</div>
-                  <div className="text-sm font-black">۵ شات</div>
-                </div>
-              </div>
-
+      </>);
+      case 7: return (<>
+              <p className="print-overview">با طعم هدف شروع کنید. شات اول را برای تشخیص به کار ببرید. هر بار یک متغیر را تغییر دهید و پیش از گرفتن شات بعدی، اثر مورد انتظار را ثبت کنید.</p>
               <div className="border border-slate-300 rounded-lg p-2.5 bg-slate-50/70 grid grid-cols-12 gap-2 text-[10.5px]">
                 <div className="col-span-6"><strong>اعضای گروه: </strong>{s7.groupMembers}</div>
                 <div className="col-span-3"><strong>ایستگاه: </strong>{s7.stationAndGroup}</div>
@@ -1135,9 +850,9 @@ export function A4PrintView({
                     <th style={{ width: '13%' }}>شات و فاز</th>
                     <th style={{ width: '28%' }}>تغییر (فقط ۱ مورد) و پیش‌بینی</th>
                     <th style={{ width: '8%' }}>آسیاب</th>
-                    <th style={{ width: '7%' }}>دوز</th>
-                    <th style={{ width: '8%' }}>خروجی</th>
-                    <th style={{ width: '7%' }}>زمان</th>
+                    <th style={{ width: '7%' }}>دوز (g)</th>
+                    <th style={{ width: '8%' }}>خروجی (g)</th>
+                    <th style={{ width: '7%' }}>زمان (s)</th>
                     <th style={{ width: '29%' }}>مشاهده جریان و حسی / ایراد</th>
                   </tr>
                 </thead>
@@ -1189,7 +904,7 @@ export function A4PrintView({
                   ].map((item) => (
                     <div key={item.l} className="bg-white border border-slate-300 rounded-lg p-1.5">
                       <div className="text-[9px] text-slate-500">{item.l}</div>
-                      <div className="font-black text-[#1E293B] text-xs mt-0.5">{item.v || '—'}</div>
+                      <div className="font-black text-[#1E293B] text-xs mt-0.5 min-h-7">{item.v}</div>
                     </div>
                   ))}
                 </div>
@@ -1206,20 +921,92 @@ export function A4PrintView({
                   </div>
                   <div className="col-span-4 bg-[#1E293B] text-white rounded-xl p-2.5 flex flex-col justify-between text-center border-2 border-[#FACC15]">
                     <div className="text-[10px] font-bold text-[#FACC15]">وزن کل دورریز قهوه</div>
-                    <div className="text-xl font-black text-white">
-                      {s7.totalCoffeeWasteGrams || '---'} <span className="text-xs text-[#FACC15]">گرم</span>
+                    <div className="text-base font-black bg-white text-slate-800 rounded px-2 py-1 text-left">
+                      {s7.totalCoffeeWasteGrams} <span className="text-xs">گرم</span>
                     </div>
                     <div className="text-[8.5px] text-slate-300">شامل پرژ آسیاب + کل شات‌های تنظیم</div>
                   </div>
                 </div>
               </div>
+      </>);
+      case 8: case 9: case 10: case 11:
+        return <PracticalPrint id={id} data={submissions[id]?.data ?? createPractical(id,traineeName)} />;
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#E2E8F0]">
+      {/* Print Preview Toolbar (Screen Only) */}
+      <div className="no-print sticky top-0 z-40 bg-[#131C2E] text-white border-b border-slate-700 px-4 py-3">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <ArrowRight className="w-4 h-4" />
+              بازگشت به برنامه
+            </button>
+            <div>
+              <div className="text-sm font-bold">
+                نسخهٔ چاپی A4 · {traineeName || 'برگه‌های خام کلاس'}
+              </div>
+              <div className="text-[11px] text-slate-300">
+                {traineeEmail ? traineeEmail + ' · ' : ''}{toPersianDigits(Object.keys(submissions).length)} از {sheetCount} تمرین ثبت‌شده
+              </div>
             </div>
-            <footer className="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500">
-              <span>اسلاید ۵۵ — ارزیابی بر اساس دقت تشخیص، تغییر تک‌متغیره، تکرارپذیری شات‌های ۴ و ۵ و مدیریت دورریز.</span>
-              <span className="font-bold text-[#1E293B]">صفحه ۷ از ۷</span>
-            </footer>
-          </article>
-        </section>
+          </div>
+
+          <button
+            type="button"
+            onClick={printAll}
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#131C2E] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+          >
+            <Printer className="w-4 h-4" />
+            چاپ / ذخیره PDF (همهٔ {sheetCount} برگهٔ A4)
+          </button>
+        </div>
+      </div>
+
+      <div className="a4-sheets-wrapper">
+        {SHEET_IDS.map(id => {
+          const meta = SHEET_METADATA[id];
+          const target = 'print-sheet-' + id;
+          const number = sheetNumber(id);
+          const tip = id === 8 || id === 9 || id === 10 || id === 11 ? PRACTICALS[id].reminder : reminders[id];
+          return (
+            <section id={target} key={id} className="a4-sheet-container">
+              <div className="no-print flex justify-between items-center mb-1.5 px-1 text-xs font-bold">
+                <span>دیتاشیت {number} · {submissions[id] ? 'ثبت‌شده' : 'خام'}</span>
+                <button type="button" onClick={() => printSingle(target)}
+                  className="bg-white hover:bg-amber-50 border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer">
+                  چاپ فقط همین برگه (A4)
+                </button>
+              </div>
+              <article className="a4-sheet" data-sheet={id}>
+                <header className="workbook-heading">
+                  <div className="min-w-0">
+                    <div className="text-[10.5px] font-semibold text-[#FFCF09] mb-1">
+                      {headerLabel}　·　{meta.sessionLabel}
+                    </div>
+                    <h2>دیتاشیت {number}: {meta.fullTitle}</h2>
+                  </div>
+                  <span dir="ltr">{meta.code}</span>
+                </header>
+                <div className="sheet-content">{content(id)}</div>
+                <footer className="workbook-foot">
+                  <p>{tip}</p>
+                  <div className="flex items-center justify-between gap-3">
+                    <span>{meta.slideRef}</span>
+                    <span>{traineeName || 'نام مهارت‌جو　................................................'}</span>
+                    <strong>برگهٔ {number} از {sheetCount}</strong>
+                  </div>
+                </footer>
+              </article>
+            </section>
+          );
+        })}
       </div>
     </div>
   );
