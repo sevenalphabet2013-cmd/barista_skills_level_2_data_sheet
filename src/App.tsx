@@ -2,16 +2,26 @@ import React, { useRef, useState } from 'react';
 import type { PublicTraineeWorkbook } from './types/barista';
 import { TraineePortal } from './components/TraineePortal';
 import { InstructorPortal } from './components/InstructorPortal';
+import { EspressoControlChart } from './components/EspressoControlChart';
 import { A4PrintView } from './components/print/A4PrintView';
+
+type ActiveTab = 'trainee' | 'chart' | 'instructor';
 
 export default function App() {
   const [initialQuery, setInitialQuery] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const roleParam = params.get('role') || params.get('tab');
+    const initialTab: ActiveTab =
+      roleParam === 'instructor'
+        ? 'instructor'
+        : roleParam === 'chart'
+          ? 'chart'
+          : 'trainee';
     return {
       email: fragment.get('email') || params.get('email') || '',
       code: fragment.get('code') || params.get('code') || '',
-      role: params.get('role') === 'instructor' ? ('instructor' as const) : ('trainee' as const),
+      role: initialTab,
     };
   });
 
@@ -22,10 +32,18 @@ export default function App() {
     }
   }, []);
 
-  const [role, setRole] = useState<'trainee' | 'instructor'>(initialQuery.role);
+  const [role, setRole] = useState<ActiveTab>(initialQuery.role);
+  const [hasVisitedInstructor, setHasVisitedInstructor] = useState(
+    initialQuery.role === 'instructor',
+  );
   const [printWorkbook, setPrintWorkbook] = useState<PublicTraineeWorkbook | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  const selectTab = (tab: ActiveTab) => {
+    if (tab === 'instructor') setHasVisitedInstructor(true);
+    setRole(tab);
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -49,9 +67,9 @@ export default function App() {
     <div hidden={!!printWorkbook} className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#1E293B]">
       {/* Clean 3-Zone Top Navigation Bar */}
       <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 min-h-14 flex items-center justify-between gap-2 sm:gap-8">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 min-h-14 flex items-center justify-between gap-2 sm:gap-6">
           {/* Zone 1: Single-element Brand Wordmark */}
-          <span className="hidden sm:block text-sm sm:text-base font-extrabold tracking-tight text-[#1E293B] whitespace-nowrap shrink-0">
+          <span className="hidden md:block text-sm sm:text-base font-extrabold tracking-tight text-[#1E293B] whitespace-nowrap shrink-0">
             باریستا سطح ۲
           </span>
 
@@ -62,7 +80,7 @@ export default function App() {
           >
             <button
               type="button"
-              onClick={() => setRole('trainee')}
+              onClick={() => selectTab('trainee')}
               className={`min-h-[44px] inline-flex items-center border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 role === 'trainee'
                   ? 'border-[#1E293B] text-[#1E293B]'
@@ -73,7 +91,19 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setRole('instructor')}
+              onClick={() => selectTab('chart')}
+              className={`min-h-[44px] inline-flex items-center border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                role === 'chart'
+                  ? 'border-[#1E293B] text-[#1E293B]'
+                  : 'border-transparent text-slate-500 hover:text-[#1E293B]'
+              }`}
+            >
+              <span className="sm:hidden">کنترل چارت</span>
+              <span className="hidden sm:inline">کنترل چارت اسپرسو</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => selectTab('instructor')}
               className={`min-h-[44px] inline-flex items-center border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 role === 'instructor'
                   ? 'border-[#1E293B] text-[#1E293B]'
@@ -98,26 +128,31 @@ export default function App() {
               }}
               className="min-h-[38px] px-2 sm:px-3.5 py-1.5 rounded-lg bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              کپی لینک جلسه
+              <span className="sm:hidden">کپی لینک</span>
+              <span className="hidden sm:inline">کپی لینک جلسه</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
+      {/* Main Content (preserve portal state while toggling to Control Chart) */}
       <main className="flex-1">
-        {role === 'trainee' ? (
+        <div hidden={role !== 'trainee'}>
           <TraineePortal
             initialEmail={initialQuery.email}
             initialCode={initialQuery.code}
             onNotify={showToast}
             onOpenPrintView={(wb) => setPrintWorkbook(wb)}
           />
-        ) : (
-          <InstructorPortal
-            onNotify={showToast}
-            onOpenPrintView={(wb) => setPrintWorkbook(wb)}
-          />
+        </div>
+        {role === 'chart' && <EspressoControlChart />}
+        {hasVisitedInstructor && (
+          <div hidden={role !== 'instructor'}>
+            <InstructorPortal
+              onNotify={showToast}
+              onOpenPrintView={(wb) => setPrintWorkbook(wb)}
+            />
+          </div>
         )}
       </main>
 

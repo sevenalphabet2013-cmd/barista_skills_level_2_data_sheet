@@ -18,6 +18,14 @@ import {
   validateSubmissionMinimum,
 } from './workflowRules.ts';
 import { createEmptySheet1 } from '../data/datasheets.ts';
+import {
+  CHART_BOUNDS,
+  computeRatioRayGeometry,
+  createClassroomDemoShots,
+  evaluateEspressoShot,
+  mapEyToSvgX,
+  mapTdsToSvgY,
+} from './controlChartMath.ts';
 
 test('baristaMath parses Persian, Arabic, and ASCII numbers accurately', () => {
   assert.equal(parseNumericInput('۱۸٫۵'), 18.5);
@@ -103,4 +111,60 @@ test('email validation and approval mailto builder work safely', () => {
   });
   assert.ok(href.startsWith('mailto:amir%40example.com?subject='));
   assert.ok(href.includes('482917'));
+});
+
+test('evaluateEspressoShot computes EY, brew ratio, and zone diagnosis accurately', () => {
+  // Standard espresso right inside 18-22% EY and 8-12% TDS
+  const standard = evaluateEspressoShot('۲۰', '۴۰', '۹٫۸');
+  assert.ok(standard);
+  assert.equal(standard.ey, 19.6);
+  assert.equal(standard.ratio, 2);
+  assert.equal(standard.ratioLabel, '1:2');
+  assert.equal(standard.inTypicalZone, true);
+  assert.equal(standard.extractionStatus, 'optimal');
+  assert.equal(standard.strengthStatus, 'optimal');
+  assert.equal(standard.isOutOfBounds, false);
+
+  // Ristretto: 20g dose, 20g bev, 15% TDS -> EY 15% (under-extracted, strong)
+  const ristretto = evaluateEspressoShot(20, 20, 15);
+  assert.ok(ristretto);
+  assert.equal(ristretto.ey, 15);
+  assert.equal(ristretto.ratioLabel, '1:1');
+  assert.equal(ristretto.inTypicalZone, false);
+  assert.equal(ristretto.extractionStatus, 'under');
+  assert.equal(ristretto.strengthStatus, 'strong');
+
+  // Lungo: 20g dose, 60g bev, 7% TDS -> EY 21% (optimal EY, weak TDS)
+  const lungo = evaluateEspressoShot(20, 60, 7);
+  assert.ok(lungo);
+  assert.equal(lungo.ey, 21);
+  assert.equal(lungo.ratioLabel, '1:3');
+  assert.equal(lungo.inTypicalZone, false);
+  assert.equal(lungo.extractionStatus, 'optimal');
+  assert.equal(lungo.strengthStatus, 'weak');
+
+  // Invalid inputs return null
+  assert.equal(evaluateEspressoShot(0, 40, 10), null);
+  assert.equal(evaluateEspressoShot(18, -5, 10), null);
+  assert.equal(evaluateEspressoShot(18, 36, ''), null);
+});
+
+test('computeRatioRayGeometry satisfies TDS = EY / ratio and stays within chart bounds', () => {
+  const ray2 = computeRatioRayGeometry(2);
+  assert.ok(ray2);
+  assert.equal(ray2.x1, mapEyToSvgX(14));
+  assert.equal(ray2.y1, mapTdsToSvgY(7));
+  assert.equal(ray2.x2, mapEyToSvgX(25));
+  assert.equal(ray2.y2, mapTdsToSvgY(12.5));
+  assert.equal(ray2.exitsTop, false);
+
+  const ray1 = computeRatioRayGeometry(1);
+  assert.ok(ray1);
+  assert.equal(ray1.endEy, CHART_BOUNDS.tdsMax);
+  assert.equal(ray1.endTds, CHART_BOUNDS.tdsMax);
+  assert.equal(ray1.exitsTop, true);
+
+  const demo = createClassroomDemoShots();
+  assert.equal(demo.length, 3);
+  assert.equal(demo[1].inTypicalZone, true);
 });
