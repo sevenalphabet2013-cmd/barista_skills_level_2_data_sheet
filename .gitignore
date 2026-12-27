@@ -7,6 +7,7 @@ coverage/
 .env*
 !.env.example
 
-data/
+# Ignore the local store at the repo root. src/data contains required app code.
+/data/
 .wrangler/
 .dev.vars*
