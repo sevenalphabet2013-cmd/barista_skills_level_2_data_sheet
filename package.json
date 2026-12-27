@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@fontsource-variable/estedad": "^6.0.0",
-    "@fontsource-variable/vazirmatn": "^5.2.0",
     "@tailwindcss/vite": "^4.1.17",
     "@vitejs/plugin-react": "^5.1.1",
     "dotenv": "^17.2.3",
