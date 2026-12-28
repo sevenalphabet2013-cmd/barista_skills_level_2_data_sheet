@@ -1,6 +1,7 @@
+import type { WaterTasting } from '../data/waterTasting.ts';
 import type { Answers, PracticalId } from '../data/practicals.ts';
 
-export type SheetId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | PracticalId;
+export type SheetId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 12 | PracticalId;
 
 export type ExerciseStatus = 'completed' | 'active' | 'locked';
 
@@ -295,6 +296,7 @@ export interface SheetPayloadMap extends Record<PracticalId, Answers> {
   5: Sheet5Data;
   6: Sheet6Data;
   7: Sheet7Data;
+  12: WaterTasting;
 }
 
 export type AnySheetData = SheetPayloadMap[SheetId];

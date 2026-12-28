@@ -36,7 +36,7 @@ export default function App() {
   const [hasVisitedInstructor, setHasVisitedInstructor] = useState(
     initialQuery.role === 'instructor',
   );
-  const [printWorkbook, setPrintWorkbook] = useState<PublicTraineeWorkbook | null>(null);
+  const [printWorkbook, setPrintWorkbook] = useState<(PublicTraineeWorkbook & { original?: boolean }) | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -53,6 +53,7 @@ export default function App() {
 
   const printView = printWorkbook ? (
       <A4PrintView
+        original={printWorkbook.original}
         traineeName={printWorkbook.fullName}
         traineeEmail={printWorkbook.email}
         academyName={printWorkbook.academyName}
@@ -150,7 +151,7 @@ export default function App() {
           <div hidden={role !== 'instructor'}>
             <InstructorPortal
               onNotify={showToast}
-              onOpenPrintView={(wb) => setPrintWorkbook(wb)}
+              onOpenPrintView={(wb, original) => setPrintWorkbook({...wb, original})}
             />
           </div>
         )}

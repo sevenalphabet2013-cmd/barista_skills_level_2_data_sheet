@@ -1,4 +1,6 @@
 import React from 'react';
+import { WaterTastingForm } from './WaterTastingForm';
+import type { WaterTasting } from '../../data/waterTasting';
 import { PracticalForm } from './PracticalForm';
 import type { Answers } from '../../data/practicals';
 import type {
@@ -30,6 +32,8 @@ export function ExerciseFormRenderer({
   readOnly,
 }: ExerciseFormRendererProps) {
   switch (sheetId) {
+    case 12:
+      return <WaterTastingForm data={data as WaterTasting} onChange={onChange} readOnly={readOnly} />;
     case 8: case 9: case 10: case 11:
       return <PracticalForm id={sheetId} data={data as Answers} onChange={onChange} readOnly={readOnly} />;
     case 1:

@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import type { Request, Response, NextFunction } from 'express';
-import { isSheetId } from './src/data/datasheets.ts';
+import { isAssignedSheet, isSheetId } from './src/data/datasheets.ts';
 import type { SheetId } from './src/types/barista.ts';
 import {
   approveTraineeRequest,
@@ -32,9 +32,9 @@ function extractBearerToken(req: Request): string | undefined {
   return auth.slice('Bearer '.length).trim();
 }
 
-function parseSheetIdParam(raw: string): SheetId | null {
+function parseSheetIdParam(raw: string, includeArchive = false): SheetId | null {
   const n = Number(raw);
-  return isSheetId(n) ? n : null;
+  return (includeArchive ? isSheetId : isAssignedSheet)(n) ? n as SheetId : null;
 }
 
 function requireInstructor(req: Request, res: Response, next: NextFunction): void {
@@ -180,7 +180,7 @@ async function startServer() {
   });
 
   app.put('/api/instructor/trainees/:id/note/:sheetId', requireInstructor, (req, res) => {
-    const sheetId = parseSheetIdParam(String(req.params.sheetId));
+    const sheetId = parseSheetIdParam(String(req.params.sheetId), true);
     if (!sheetId) {
       res.status(400).json({ error: 'شماره تمرین نامعتبر است.' });
       return;

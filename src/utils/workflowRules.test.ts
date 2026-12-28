@@ -73,7 +73,7 @@ test('sequential workflow rules lock future sheets and prevent editing completed
   assert.equal(getExerciseStatus(1, [], {1:createEmptySheet1()}), 'active');
   for (const [index, id] of SHEET_IDS.entries()) {
     assert.equal(getNextUnlockedSheetId(SHEET_IDS.slice(0,index)), id);
-    assert.equal(SHEET_METADATA[id].code, 'DS-'+String(index+1).padStart(2,'0'));
+    assert.equal(SHEET_METADATA[id].code, 'DS-'+String([1,2,3,4,5,6,9][index]).padStart(2,'0'));
   }
   assert.equal(getNextUnlockedSheetId(SHEET_IDS), null);
   assert.equal(getExerciseStatus(2, []), 'locked');
@@ -90,10 +90,10 @@ test('sequential workflow rules lock future sheets and prevent editing completed
   assert.equal(canEditExercise(2, [1]), true);
   assert.equal(getExerciseStatus(3, [1]), 'locked');
 
-  // A student who completed the original seven can do all four additions.
+  // Legacy submissions do not bypass the new individual tastings.
   assert.equal(getNextUnlockedSheetId([1, 2, 3, 4, 5, 6, 7]), 8);
   assert.equal(canEditExercise(7, [1, 2, 3, 4, 5, 6, 7]), false);
-  assert.equal(canViewExercise(7, [1, 2, 3, 4, 5, 6, 7]), true);
+  assert.equal(canViewExercise(7, [1, 2, 3, 4, 5, 6, 7]), false);
 });
 
 test('validateSubmissionMinimum blocks blank sheets and accepts filled sheets', () => {
@@ -181,7 +181,9 @@ test('computeRatioRayGeometry satisfies TDS = EY / ratio and stays within chart 
 test('WDT starts the revised edition. Every practical cell has a unique storage key', () => {
   assert.equal(SHEET_IDS[0],1);
   assert.equal(SHEET_METADATA[1].fullTitle,'آزمایش تکرارپذیری آماده‌سازی بستر قهوه (روش معمول در برابر WDT)');
-  assert.equal(SHEET_IDS.length, 11);
+  assert.deepEqual(SHEET_IDS, [1,2,8,12,4,5,9]);
+  assert.equal(getNextUnlockedSheetId([1,2,3,4,5,6,7,8,9,10,11]),12);
+  assert.equal(SHEET_METADATA[12].shortTitle, 'یک قهوه، دو آب');
   for (const id of [8,9,10,11] as const) {
     const blank = createPractical(id);
     const keys = ['name','date'];

@@ -1,3 +1,4 @@
+import { createWaterTasting } from './waterTasting.ts';
 import { createPractical } from './practicals.ts';
 import { toPersianDigits } from '../utils/baristaMath.ts';
 import type {
@@ -15,12 +16,19 @@ import type {
 
 export const DEFAULT_ACADEMY_NAME = 'کیا آکادمی | مهارت‌های باریستا (سطح ۲)';
 
-// Existing storage keys never change. The presentation determines display order.
-export const SHEET_IDS: SheetId[] = [1, 2, 8, 3, 4, 5, 6, 7, 9, 10, 11];
-export const sheetNumber = (id: SheetId) => toPersianDigits(SHEET_IDS.indexOf(id) + 1);
+// Keys follow the database, not the printed numbers. Key 3 is the old DS-04.
+export const ORIGINAL_SHEET_IDS: SheetId[] = [1, 2, 8, 3, 4, 5, 6, 7, 9, 10, 11];
+export const SHEET_IDS: SheetId[] = [1, 2, 8, 12, 4, 5, 9];
+const displayNumber = (id: SheetId) => id === 12 ? 4 : ORIGINAL_SHEET_IDS.indexOf(id) + 1;
+export const sheetNumber = (id: SheetId) => toPersianDigits(displayNumber(id));
 export const sheetCount = toPersianDigits(SHEET_IDS.length);
-export const isSheetId = (id: number): id is SheetId => SHEET_IDS.includes(id as SheetId);
-const code = (id: SheetId) => 'DS-' + String(SHEET_IDS.indexOf(id) + 1).padStart(2, '0');
+export const isSheetId = (id: number): id is SheetId => id === 12 || ORIGINAL_SHEET_IDS.includes(id as SheetId);
+export const isAssignedSheet = (id: number): id is SheetId => SHEET_IDS.includes(id as SheetId);
+const code = (id: SheetId) => 'DS-' + String(displayNumber(id)).padStart(2, '0');
+
+export function assignedEntries<T extends object>(entries: T) {
+  return Object.fromEntries(Object.entries(entries).filter(([id]) => isAssignedSheet(Number(id))));
+}
 
 export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
   1: {
@@ -50,6 +58,14 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
     sessionLabel: 'جلسهٔ اول · سازوکار عصاره‌گیری',
     slideRef: 'اسلایدهای ۲، ۳۱ تا ۳۴ و ۳۶ تا ۳۷',
     questionOrGoal: 'کدام نسبت با طعم هدف سازگارتر است؟',
+  },
+  12: {
+    id: 12, code: code(12),
+    shortTitle: 'یک قهوه، دو آب',
+    fullTitle: 'یک قهوه، دو آب | ارزیابی کور دو اسپرسو',
+    sessionLabel: 'جلسهٔ دوم · تأثیر آب بر طعم اسپرسو',
+    slideRef: 'فرم فردی مهارت‌جو',
+    questionOrGoal: 'تغییر آب چه اثری بر طعم و بافت اسپرسو دارد؟',
   },
   3: {
     id: 3,
@@ -373,6 +389,8 @@ export function createEmptySheet<K extends SheetId>(
   traineeName = '',
 ): SheetPayloadMap[K] {
   switch (sheetId) {
+    case 12:
+      return createWaterTasting(traineeName) as SheetPayloadMap[K];
     case 8: case 9: case 10: case 11:
       return createPractical(sheetId, traineeName) as SheetPayloadMap[K];
     case 1:

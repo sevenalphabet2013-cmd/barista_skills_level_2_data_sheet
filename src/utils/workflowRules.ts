@@ -1,3 +1,4 @@
+import { waterSubmissionError } from '../data/waterTasting.ts';
 import type { ExerciseStatus, SheetId } from '../types/barista';
 import { SHEET_IDS, sheetNumber } from '../data/datasheets.ts';
 
@@ -10,16 +11,8 @@ export function getSubmittedSheetIds(
 
 type Drafts = Partial<Record<SheetId, unknown>>;
 
-// Keep existing students on the exercise they were doing. Once the original
-// sequence is complete, the four new exercises are available in course order.
-export function isContinuingPreviousEdition(submitted: SheetId[], drafts?: Drafts) {
-  return !submitted.includes(8) && !submitted.includes(7) &&
-    (submitted.includes(3) || Boolean(drafts?.[3]));
-}
-
-export function getNextUnlockedSheetId(submittedIds: SheetId[], drafts?: Drafts): SheetId | null {
-  const continuing = isContinuingPreviousEdition(submittedIds, drafts);
-  return SHEET_IDS.find(id => (!continuing || id <= 7) && !submittedIds.includes(id)) ?? null;
+export function getNextUnlockedSheetId(submittedIds: SheetId[], _drafts?: Drafts): SheetId | null {
+  return SHEET_IDS.find(id => !submittedIds.includes(id)) ?? null;
 }
 
 export function getExerciseStatus(
@@ -27,6 +20,7 @@ export function getExerciseStatus(
   submittedIds: SheetId[],
   drafts?: Drafts,
 ): ExerciseStatus {
+  if (!SHEET_IDS.includes(sheetId)) return 'locked';
   if (submittedIds.includes(sheetId)) {
     return 'completed';
   }
@@ -76,6 +70,10 @@ export function validateSubmissionMinimum(
   data: unknown,
 ): SubmissionValidationResult {
   const filledCount = countFilledPrimitiveFields(data);
+  if (sheetId === 12) {
+    const error = waterSubmissionError(data);
+    return { valid: !error, filledCount, error };
+  }
   if (filledCount < 3) {
     return {
       valid: false,

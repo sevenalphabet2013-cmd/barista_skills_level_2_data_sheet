@@ -1,7 +1,7 @@
 import { settings, workbook, dashboard, saveSheet, unpack } from '../../server/pages-db.js';
 import { approvalCode, equal, hashPassword, issueToken, readToken, throttle } from '../../server/pages-auth.js';
 import { isValidEmailFormat, validateSubmissionMinimum, getNextUnlockedSheetId, getSubmittedSheetIds } from '../../src/utils/workflowRules.ts';
-import { createEmptySheet, isSheetId } from '../../src/data/datasheets.ts';
+import { createEmptySheet, isAssignedSheet, isSheetId } from '../../src/data/datasheets.ts';
 
 const json = (body, status=200) => Response.json(body, {
   status, headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' },
@@ -124,9 +124,10 @@ async function route(request, env) {
     if (!row) return denied();
     if (route === 'GET /trainee/workbook') return json({workbook:workbook(row,academyName)});
     const sheet = /^(PUT \/trainee\/draft|POST \/trainee\/submit)\/([1-9]\d?)$/.exec(route);
-    if (!sheet || !isSheetId(Number(sheet[2]))) return missing();
+    if (!sheet || !isAssignedSheet(Number(sheet[2]))) return missing();
     const id = Number(sheet[2]);
-    const submitted = getSubmittedSheetIds(JSON.parse(row.submissions));
+    const all = JSON.parse(row.submissions);
+    const submitted = getSubmittedSheetIds(all);
     if (submitted.includes(id)) return fail(409,'تمرین قبلاً ثبت نهایی شده است.');
     if (getNextUnlockedSheetId(submitted, JSON.parse(row.drafts)) !== id)
       return fail(403,'ابتدا تمرین فعال را ثبت نهایی کنید.');
@@ -138,7 +139,7 @@ async function route(request, env) {
       const result = validateSubmissionMinimum(id,data);
       if (!result.valid) return fail(400,result.error);
     }
-    const saved = await saveSheet(db,user,id,data,submit,submitted.length);
+    const saved = await saveSheet(db,user,id,data,submit,Object.keys(all).length);
     if (!saved) return fail(409,'وضعیت تمرین تغییر کرده است. دوباره وارد شوید.');
     return json({workbook:workbook(saved,academyName)});
   }

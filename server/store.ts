@@ -14,7 +14,7 @@ import type {
   SheetPayloadMap,
   TraineeRecord,
 } from '../src/types/barista.ts';
-import { DEFAULT_ACADEMY_NAME } from '../src/data/datasheets.ts';
+import { assignedEntries, DEFAULT_ACADEMY_NAME } from '../src/data/datasheets.ts';
 import {
   getNextUnlockedSheetId,
   getSubmittedSheetIds,
@@ -517,9 +517,9 @@ export function toPublicWorkbook(trainee: TraineeRecord): PublicTraineeWorkbook 
     groupName: trainee.groupName,
     academyName: state.academyName,
     approvedAt: trainee.approvedAt,
-    drafts: trainee.drafts,
-    submissions: trainee.submissions,
-    instructorNotes: trainee.instructorNotes || {},
+    drafts: assignedEntries(trainee.drafts),
+    submissions: assignedEntries(trainee.submissions),
+    instructorNotes: assignedEntries(trainee.instructorNotes || {}),
   };
 }
 

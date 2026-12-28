@@ -20,7 +20,7 @@ import type {
   SheetId,
   TraineeRecord,
 } from '../types/barista';
-import { SHEET_IDS, SHEET_METADATA, sheetCount, sheetNumber } from '../data/datasheets';
+import { ORIGINAL_SHEET_IDS, SHEET_IDS, SHEET_METADATA, sheetCount, sheetNumber } from '../data/datasheets';
 import { api } from '../services/api';
 import { toPersianDigits } from '../utils/baristaMath';
 import {
@@ -32,7 +32,7 @@ import { ExerciseFormRenderer } from './forms/ExerciseFormRenderer';
 
 interface InstructorPortalProps {
   onNotify: (msg: string) => void;
-  onOpenPrintView: (workbook: PublicTraineeWorkbook) => void;
+  onOpenPrintView: (workbook: PublicTraineeWorkbook, original?: boolean) => void;
 }
 
 export function InstructorPortal({
@@ -53,6 +53,7 @@ export function InstructorPortal({
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved'>('all');
   const [academyDraft, setAcademyDraft] = useState('');
   const [selectedTraineeId, setSelectedTraineeId] = useState<string | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false);
   const [reviewSheetId, setReviewSheetId] = useState<SheetId | null>(null);
   const [noteText, setNoteText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
@@ -285,7 +286,8 @@ export function InstructorPortal({
 
   /* ==================== TRAINEE DETAIL & DISCUSSION VIEW ==================== */
   if (selectedTrainee) {
-    const submittedIds = getSubmittedSheetIds(selectedTrainee.submissions);
+    const edition = showOriginal ? ORIGINAL_SHEET_IDS : SHEET_IDS;
+    const submittedIds = edition.filter(id => selectedTrainee.submissions[id]);
     const activeReviewSubmission = reviewSheetId
       ? selectedTrainee.submissions[reviewSheetId]
       : undefined;
@@ -322,13 +324,26 @@ export function InstructorPortal({
 
           <button
             type="button"
-            onClick={() => onOpenPrintView(traineeWorkbookForPrint)}
+            onClick={() => onOpenPrintView(traineeWorkbookForPrint, showOriginal)}
             className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
           >
             <Printer className="w-4 h-4 text-[#FACC15]" />
-            چاپ / خروجی PDF (نسخه A4)
+            چاپ / خروجی PDF ({showOriginal ? 'نسخهٔ قبلی' : 'نسخهٔ مهارت‌جو'})
           </button>
         </div>
+
+        {!reviewSheetId && (
+          <div className="flex flex-wrap gap-2">
+            {[false, true].map(original => (
+              <button key={String(original)} type="button" aria-pressed={showOriginal === original}
+                onClick={() => setShowOriginal(original)}
+                className={'px-4 py-3 text-sm font-bold rounded-xl cursor-pointer ' +
+                  (showOriginal === original ? 'bg-slate-800 text-white' : 'bg-white border border-slate-300')}>
+                {original ? 'نسخهٔ قبلی (۱۱ تمرین)' : 'نسخهٔ مهارت‌جو (۷ تمرین)'}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Trainee Banner */}
         <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
@@ -346,7 +361,7 @@ export function InstructorPortal({
               )}
               <span aria-hidden="true">·</span>
               <span className="font-semibold text-[#1E293B] tabular-nums-fa">
-                {toPersianDigits(submittedIds.length)} از {sheetCount} تمرین ثبت نهایی شده
+                {toPersianDigits(submittedIds.length)} از {toPersianDigits(edition.length)} تمرین ثبت نهایی شده
               </span>
             </div>
           </div>
@@ -433,7 +448,7 @@ export function InstructorPortal({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {SHEET_IDS.map((sheetId) => {
+            {edition.map((sheetId) => {
               const meta = SHEET_METADATA[sheetId];
               const sub = selectedTrainee.submissions[sheetId];
               return (
@@ -519,7 +534,16 @@ export function InstructorPortal({
               className="min-h-11 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
             >
               <Printer className="w-4 h-4 text-[#FACC15]" />
-              چاپ دیتاشیت‌های خام
+              چاپ ۷ دیتاشیت خام مهارت‌جو
+            </button>
+            <button type="button"
+              onClick={() => onOpenPrintView({
+                id: '', fullName: '', email: '', groupName: '', academyName: dashboard.academyName,
+                drafts: {}, submissions: {},
+              }, true)}
+              className="min-h-11 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
+              <Printer className="w-4 h-4" />
+              چاپ نسخهٔ قبلی (۱۱ دیتاشیت)
             </button>
             <button
               type="button"
@@ -704,6 +728,7 @@ export function InstructorPortal({
                       <button
                         type="button"
                         onClick={() => {
+                          setShowOriginal(false);
                           setSelectedTraineeId(trainee.id);
                           setReviewSheetId(null);
                         }}

@@ -245,6 +245,7 @@
 .a4-sheet[data-sheet="8"] .print-practical td {height:28px;}
 .a4-sheet[data-sheet="8"] .print-practical h3 {margin-bottom:3px;}
 .a4-sheet[data-sheet="8"] .print-practical p {margin-bottom:3px;}
+.a4-sheet[data-sheet="12"] .print-practical td {height:49px; font-size:12px;}
 .a4-sheet[data-sheet="11"] .print-practical td {height:43px;}
 .a4-sheet .ratio-plot { flex-direction:row; padding:5px; gap:12px; break-inside:avoid; }
 .a4-sheet .ratio-plot svg { width:240px; height:auto; }

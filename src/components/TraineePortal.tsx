@@ -30,7 +30,6 @@ import {
   getExerciseStatus,
   getNextUnlockedSheetId,
   getSubmittedSheetIds,
-  isContinuingPreviousEdition,
   validateSubmissionMinimum,
 } from '../utils/workflowRules';
 import { ExerciseFormRenderer } from './forms/ExerciseFormRenderer';
@@ -193,6 +192,7 @@ export function TraineePortal({
     if (!selectedSheetId || !activeDraft) return;
     const check = validateSubmissionMinimum(selectedSheetId, activeDraft);
     if (!check.valid) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       setSubmitError(check.error || 'لطفاً فیلدهای آزمایش را تکمیل کنید.');
       return;
     }
@@ -249,7 +249,7 @@ export function TraineePortal({
                 دیتاشیت‌های تمرینی باریستا
               </h1>
               <p className="text-sm text-slate-600 leading-relaxed">
-                درخواست ورود خود را ثبت کنید تا مدرس کد ۶ رقمی ورود را برای شما صادر کند. در سه جلسه، {sheetCount} تمرین از آزمایش تکرارپذیری بستر تا تحویل شیفت انجام می‌دهید. پس از ثبت نهایی، پاسخ‌ها فقط برای مرور با مدرس در دسترس‌اند.
+                درخواست ورود خود را ثبت کنید تا مدرس کد ۶ رقمی ورود را برای شما صادر کند. در سه جلسه، {sheetCount} تمرین از آزمایش تکرارپذیری بستر تا مقایسهٔ اسپرسو با شیر و بدون شیر انجام می‌دهید. پس از ثبت نهایی، پاسخ‌ها فقط برای مرور با مدرس در دسترس‌اند.
               </p>
             </div>
 
@@ -666,12 +666,6 @@ export function TraineePortal({
           </button>
         </div>
       </div>
-
-      {isContinuingPreviousEdition(submittedIds, workbook.drafts) && (
-        <p className="text-sm leading-7 text-slate-700 bg-amber-50 rounded-xl p-3">
-          ادامهٔ تمرین‌های قبلی شما باز است. پس از تکمیل آن‌ها چهار تمرین تازه هم به ترتیب فعال می‌شوند.
-        </p>
-      )}
 
       {/* Progress Bar */}
       <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">

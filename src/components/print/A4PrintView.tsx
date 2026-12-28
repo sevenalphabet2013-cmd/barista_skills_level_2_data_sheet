@@ -1,3 +1,5 @@
+import { WaterTastingPrint } from './WaterTastingPrint';
+import { createWaterTasting } from '../../data/waterTasting';
 import { PracticalPrint } from './PracticalPrint';
 import { createPractical, PRACTICALS } from '../../data/practicals';
 import React from 'react';
@@ -21,7 +23,7 @@ import {
   createEmptySheet5,
   createEmptySheet6,
   createEmptySheet7,
-  DEFAULT_ACADEMY_NAME, SHEET_IDS, SHEET_METADATA, sheetCount, sheetNumber,
+  DEFAULT_ACADEMY_NAME, SHEET_IDS, SHEET_METADATA, ORIGINAL_SHEET_IDS, sheetNumber,
 } from '../../data/datasheets';
 import {
   mapTimeToSvgY,
@@ -30,6 +32,7 @@ import {
 } from '../../utils/baristaMath';
 
 const reminders = {
+  12: 'تا پایان ارزیابی، هویت آب‌ها را از مدرس نپرسید. شدت بیشتر یک ویژگی به معنی کیفیت بالاتر نیست.',
   1: 'شات پرت را حذف نکنید. علت احتمالی را بنویسید و با سه تکرار فقط یک انتخاب موقت انجام دهید.',
   2: 'کدهای سه‌رقمی و دمای نزدیک را رعایت کنید. EY میانگین کل بستر است. برای تصمیم نهایی هر دو پروفایل را بچشید.',
   3: 'سختی و قلیائیت را بر حسب ppm معادل CaCO₃ ثبت کنید. کلرید و کلر آزاد دو شاخص جداگانه‌اند.',
@@ -40,6 +43,7 @@ const reminders = {
 };
 
 interface A4PrintViewProps {
+  original?: boolean;
   traineeName: string;
   traineeEmail: string;
   academyName: string;
@@ -64,8 +68,11 @@ export function A4PrintView({
   traineeEmail,
   academyName,
   submissions,
+  original = false,
   onClose,
 }: A4PrintViewProps) {
+  const ids = original ? ORIGINAL_SHEET_IDS : SHEET_IDS;
+  const sheetCount = toPersianDigits(ids.length);
   const headerLabel = academyName.trim() || DEFAULT_ACADEMY_NAME;
 
   const s1: Sheet1Data =
@@ -929,6 +936,8 @@ export function A4PrintView({
                 </div>
               </div>
       </>);
+      case 12:
+        return <WaterTastingPrint data={submissions[12]?.data ?? createWaterTasting(traineeName)} />;
       case 8: case 9: case 10: case 11:
         return <PracticalPrint id={id} data={submissions[id]?.data ?? createPractical(id,traineeName)} />;
     }
@@ -953,7 +962,7 @@ export function A4PrintView({
                 نسخهٔ چاپی A4 · {traineeName || 'برگه‌های خام کلاس'}
               </div>
               <div className="text-[11px] text-slate-300">
-                {traineeEmail ? traineeEmail + ' · ' : ''}{toPersianDigits(Object.keys(submissions).length)} از {sheetCount} تمرین ثبت‌شده
+                {traineeEmail ? traineeEmail + ' · ' : ''}{toPersianDigits(ids.filter(id => submissions[id]).length)} از {sheetCount} تمرین ثبت‌شده
               </div>
             </div>
           </div>
@@ -970,7 +979,7 @@ export function A4PrintView({
       </div>
 
       <div className="a4-sheets-wrapper">
-        {SHEET_IDS.map(id => {
+        {ids.map((id, index) => {
           const meta = SHEET_METADATA[id];
           const target = 'print-sheet-' + id;
           const number = sheetNumber(id);
@@ -1000,7 +1009,7 @@ export function A4PrintView({
                   <div className="flex items-center justify-between gap-3">
                     <span>{meta.slideRef}</span>
                     <span>{traineeName || 'نام مهارت‌جو　................................................'}</span>
-                    <strong>برگهٔ {number} از {sheetCount}</strong>
+                    <strong>صفحهٔ {toPersianDigits(index+1)} از {sheetCount}</strong>
                   </div>
                 </footer>
               </article>

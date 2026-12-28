@@ -1,5 +1,5 @@
 // Only the Pages API imports this file. It has no filesystem or Node dependency.
-import { DEFAULT_ACADEMY_NAME } from '../src/data/datasheets.ts';
+import { assignedEntries, DEFAULT_ACADEMY_NAME } from '../src/data/datasheets.ts';
 
 const schema = [
   `CREATE TABLE IF NOT EXISTS b2_settings (
@@ -49,7 +49,12 @@ export function unpack(row) {
 
 export function workbook(row, academyName) {
   const { approvalCode, requestedAt, status, ...fields } = unpack(row);
-  return { ...fields, academyName };
+  return {
+    ...fields, academyName,
+    drafts: assignedEntries(fields.drafts),
+    submissions: assignedEntries(fields.submissions),
+    instructorNotes: assignedEntries(fields.instructorNotes),
+  };
 }
 
 export async function dashboard(db, academyName) {

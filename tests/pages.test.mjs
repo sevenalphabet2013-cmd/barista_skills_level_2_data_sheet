@@ -37,6 +37,13 @@ function fixture() {
   return {sql,env,call};
 }
 
+function waterResponse() {
+  const cup = code => ({code, acidity:'۰', sweetness:'۱۵', bitterness:'9.5', body:'۸٫۵',
+    aroma1:'فندق', aroma2:'کاکائو', texture:'نرم'});
+  return { name:'هنرجو', first:cup('۰۲۱'), second:cup('٧٨٦'), preference:'neither',
+    reason:'هر دو مناسب‌اند', difference:'' };
+}
+
 test('Setup requires the private D1 key, consumes it once and gates registrations', async () => {
   const {sql,call} = fixture();
   const status = await call('instructor/status');
@@ -56,7 +63,7 @@ test('Setup requires the private D1 key, consumes it once and gates registration
   await call('instructor/dashboard','GET',undefined,token+'x',401);
 });
 
-test('Two students, notes, draft recovery, all eleven submissions, race-safe locking and revocation', async () => {
+test('Two students, notes, draft recovery, seven assigned submissions, race-safe locking and revocation', async () => {
   const {call,env} = fixture();
   env.INSTRUCTOR_PASSCODE = crypto.randomUUID();
   const {token:staff} = await call('instructor/login','POST',{passcode:env.INSTRUCTOR_PASSCODE});
@@ -83,7 +90,10 @@ test('Two students, notes, draft recovery, all eleven submissions, race-safe loc
   await call('trainee/submit/2','POST',{},token,403);
   await call('trainee/draft/2','PUT',{},token,403);
   await call('trainee/submit/8','POST',{data:createEmptySheet(8)},token,403);
-  await call('trainee/submit/12','POST',{},token,404);
+  for (const hidden of [3,6,7,10,11,13]) {
+    await call('trainee/submit/'+hidden,'POST',{},token,404);
+    await call('trainee/draft/'+hidden,'PUT',{},token,404);
+  }
   await call('trainee/submit/1','POST',{data:createEmptySheet(1)},token,400);
   await call('trainee/submit/1','POST',{data:{x:'x',y:'y',z:'z'}},token,400);
   await call('instructor/settings','PUT',{academyName:'کیا آکادمی'},staff);
@@ -91,6 +101,17 @@ test('Two students, notes, draft recovery, all eleven submissions, race-safe loc
   for (const i of SHEET_IDS) {
     const data = createEmptySheet(i);
     for(const k in data) if(typeof data[k]==='string') data[k]='نتیجه';
+    if (i===12) {
+      const bad = waterResponse();
+      bad.second.code = '021';
+      await call('trainee/submit/12','POST',{data:bad},token,400);
+      for (const invalid of ['-1','16','۱۲الف','']) {
+        const sample = waterResponse();
+        sample.first.acidity = invalid;
+        await call('trainee/submit/12','POST',{data:sample},token,400);
+      }
+      Object.assign(data, waterResponse());
+    }
     await call('trainee/draft/'+i,'PUT',{data},token);
     assert.deepEqual((await read()).drafts[i],data);
     const results = await Promise.allSettled([1,2].map(()=>call('trainee/submit/'+i,'POST',{data},token)));
@@ -103,13 +124,14 @@ test('Two students, notes, draft recovery, all eleven submissions, race-safe loc
   }
   await call('instructor/trainees/'+id+'/note/1','PUT',{note:'تمرین خوب'},staff);
   await call('instructor/trainees/'+id+'/note/11','PUT',{note:'گزارش شیفت'},staff);
-  await call('instructor/trainees/'+id+'/note/12','PUT',{note:'نادرست'},staff,404);
+  await call('instructor/trainees/'+id+'/note/13','PUT',{note:'نادرست'},staff,404);
   const wb = await read();
-  assert.equal(wb.instructorNotes[11],'گزارش شیفت');
+  assert.equal(wb.instructorNotes[11],undefined);
+  assert.equal((await dashboard()).trainees.find(t=>t.id===id).instructorNotes[11],'گزارش شیفت');
   assert.equal(wb.instructorNotes[1],'تمرین خوب');
   assert.equal(wb.fullName,'هنرجوی تست');
   assert.equal(wb.academyName,'کیا آکادمی');
-  assert.equal(Object.keys(wb.submissions).length,11);
+  assert.equal(Object.keys(wb.submissions).length,7);
   assert.deepEqual((await read(second.token)).submissions,{});
   assert.deepEqual((await read(second.token)).instructorNotes,{});
   await call('instructor/requests/'+id+'/reject','POST',undefined,staff);
@@ -163,7 +185,7 @@ test('Instructor actions accept zero-byte POST streams and JSON objects, without
   assert.equal((await action('reject', '{}', 200)).trainee.status, 'rejected');
 });
 
-test('Existing D1 workbooks retain the active water draft, seven locked sheets and teacher notes', async () => {
+test('Existing D1 drafts, locked sheets and teacher notes remain available without blocking new water test', async () => {
   const {sql,call,env} = fixture();
   env.INSTRUCTOR_PASSCODE = crypto.randomUUID();
   const {token:staff} = await call('instructor/login','POST',{passcode:env.INSTRUCTOR_PASSCODE});
@@ -178,23 +200,34 @@ test('Existing D1 workbooks retain the active water draft, seven locked sheets a
   }
   const water = createEmptySheet(3);
   water.machineModel='مدل آزمایشی';
-  const notes = {1:'یادداشت قبلی'};
-  sql.prepare('UPDATE b2_trainees SET nextSheet=3, drafts=?, submissions=?, instructorNotes=? WHERE id=?')
-    .run(JSON.stringify({3:water}), JSON.stringify(old), JSON.stringify(notes),id);
-  await call('trainee/draft/8','PUT',{data:createEmptySheet(8)},token,403);
+  const notes = {1:'یادداشت قبلی',3:'آب قبلی'};
+  old[6] = { sheetId:6, data:createEmptySheet(6), submittedAt:'2026-12-10T12:30:00Z' };
+  const save = sql.prepare('UPDATE b2_trainees SET nextSheet=3, drafts=?, submissions=?, instructorNotes=? WHERE id=?');
+  save.run(JSON.stringify({3:water}), JSON.stringify(old), JSON.stringify(notes),id);
   const read = async () => (await call('trainee/workbook','GET',undefined,token)).workbook;
-  assert.deepEqual((await read()).drafts[3],water);
-  for (const i of [3,4,5,6,7,8,9,10,11]) {
-    const data = (await read()).drafts[i] ?? createEmptySheet(i);
+  const archive = async () => (await call('instructor/dashboard','GET',undefined,staff)).trainees[0];
+  assert.deepEqual((await archive()).drafts[3],water);
+  assert.deepEqual((await read()).drafts,{});
+  assert.deepEqual((await read()).instructorNotes,{1:notes[1]});
+  old[3] = {sheetId:3,data:water,submittedAt:'2026-12-10T12:30:00Z'};
+  save.run('{}',JSON.stringify(old),JSON.stringify(notes),id);
+  for (const i of [8,12,4,5,9]) {
+    const data = createEmptySheet(i);
     for (const key of Object.keys(data)) if(data[key]==='') data[key]='تست';
+    if (i===12) Object.assign(data, waterResponse());
     await call('trainee/draft/'+i,'PUT',{data},token);
     await call('trainee/submit/'+i,'POST',{data},token);
   }
-  const wb = await read();
-  assert.equal(wb.submissions[3].data.machineModel,water.machineModel);
+  await call('instructor/trainees/'+id+'/note/12','PUT',{note:'آزمون جدید'},staff);
+  const wb = await read(), staffRecord = await archive();
+  assert.deepEqual(staffRecord.submissions[3],old[3]);
+  assert.equal(staffRecord.instructorNotes[3],notes[3]);
+  assert.equal(wb.submissions[3],undefined);
+  assert.equal(wb.submissions[6],undefined);
+  assert.deepEqual(wb.submissions[12].data,waterResponse());
   assert.deepEqual(wb.submissions[1],old[1]);
   assert.deepEqual(wb.submissions[2],old[2]);
-  assert.deepEqual(wb.instructorNotes,notes);
-  assert.equal(Object.keys(wb.submissions).length,11);
+  assert.deepEqual(wb.instructorNotes,{1:notes[1],12:'آزمون جدید'});
+  assert.equal(Object.keys(wb.submissions).length,7);
   await call('trainee/submit/1','POST',{data:old[1].data},token,409);
 });
