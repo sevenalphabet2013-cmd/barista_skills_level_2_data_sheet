@@ -19,12 +19,17 @@ export const DEFAULT_ACADEMY_NAME = 'کیا آکادمی | مهارت‌های �
 // Keys follow the database, not the printed numbers. Key 3 is the old DS-04.
 export const ORIGINAL_SHEET_IDS: SheetId[] = [1, 2, 8, 3, 4, 5, 6, 7, 9, 10, 11];
 export const SHEET_IDS: SheetId[] = [1, 2, 8, 12, 4, 5, 9];
-const displayNumber = (id: SheetId) => id === 12 ? 4 : ORIGINAL_SHEET_IDS.indexOf(id) + 1;
-export const sheetNumber = (id: SheetId) => toPersianDigits(displayNumber(id));
+// The same stored response can appear on different pages in the two editions.
+function displayNumber(id: SheetId, original: boolean) {
+  const preferred = original ? ORIGINAL_SHEET_IDS : SHEET_IDS;
+  const fallback = original ? SHEET_IDS : ORIGINAL_SHEET_IDS;
+  return (preferred.includes(id) ? preferred : fallback).indexOf(id) + 1;
+}
+export const sheetNumber = (id: SheetId, original = false) => toPersianDigits(displayNumber(id, original));
 export const sheetCount = toPersianDigits(SHEET_IDS.length);
 export const isSheetId = (id: number): id is SheetId => id === 12 || ORIGINAL_SHEET_IDS.includes(id as SheetId);
 export const isAssignedSheet = (id: number): id is SheetId => SHEET_IDS.includes(id as SheetId);
-const code = (id: SheetId) => 'DS-' + String(displayNumber(id)).padStart(2, '0');
+export const sheetCode = (id: SheetId, original = false) => 'DS-' + String(displayNumber(id, original)).padStart(2, '0');
 
 export function assignedEntries<T extends object>(entries: T) {
   return Object.fromEntries(Object.entries(entries).filter(([id]) => isAssignedSheet(Number(id))));
@@ -33,7 +38,7 @@ export function assignedEntries<T extends object>(entries: T) {
 export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
   1: {
     id: 1,
-    code: code(1),
+    code: sheetCode(1),
     shortTitle: 'تکرارپذیری آماده‌سازی بستر قهوه',
     fullTitle: 'آزمایش تکرارپذیری آماده‌سازی بستر قهوه (روش معمول در برابر WDT)',
     sessionLabel: 'جلسهٔ اول · آسیاب و آماده‌سازی بستر قهوه',
@@ -43,7 +48,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
   },
   2: {
     id: 2,
-    code: code(2),
+    code: sheetCode(2),
     shortTitle: 'پروفایل و رفراکتومتر',
     fullTitle: 'آزمایش مقایسه پروفایل‌های عصاره‌گیری با رفراکتومتر',
     sessionLabel: 'جلسهٔ اول · پروفایل و رفراکتومتری',
@@ -52,7 +57,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
       'مقایسه پروفایل پایه ۹ بار تخت با یک پروفایل مدرن همراه با پروتکل رفراکتومتری و چشیدن کور.',
   },
   8: {
-    id: 8, code: code(8),
+    id: 8, code: sheetCode(8),
     shortTitle: 'چهار نسبت دم‌آوری و کنترل‌چارت',
     fullTitle: 'مقایسهٔ چهار نسبت، تحلیل غلظت و بازده و بررسی کرما',
     sessionLabel: 'جلسهٔ اول · سازوکار عصاره‌گیری',
@@ -60,7 +65,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
     questionOrGoal: 'کدام نسبت با طعم هدف سازگارتر است؟',
   },
   12: {
-    id: 12, code: code(12),
+    id: 12, code: sheetCode(12),
     shortTitle: 'یک قهوه، دو آب',
     fullTitle: 'یک قهوه، دو آب | ارزیابی کور دو اسپرسو',
     sessionLabel: 'جلسهٔ دوم · تأثیر آب بر طعم اسپرسو',
@@ -69,7 +74,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
   },
   3: {
     id: 3,
-    code: code(3),
+    code: sheetCode(3),
     shortTitle: 'ارزیابی کیفیت آب',
     fullTitle: 'ارزیابی آب ورودی دستگاه و مقایسهٔ دو آب با TDS مشابه',
     sessionLabel: 'جلسهٔ دوم · آب و تأثیر آن بر کیفیت اسپرسو',
@@ -79,7 +84,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
   },
   4: {
     id: 4,
-    code: code(4),
+    code: sheetCode(4),
     shortTitle: 'ارزیابی حسی CVA',
     fullTitle: 'ارزیابی کور دو اسپرسو و تفکیک توصیف از قضاوت (CVA)',
     sessionLabel: 'جلسهٔ دوم · ارزیابی حسی تخصصی اسپرسو',
@@ -89,7 +94,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
   },
   5: {
     id: 5,
-    code: code(5),
+    code: sheetCode(5),
     shortTitle: 'آزمون مثلثی و عیب‌یابی',
     fullTitle: 'آزمون مثلثی و عیب‌یابی خارج از رسپی',
     sessionLabel: 'جلسهٔ دوم · تشریح شات و عیب‌یابی حسی',
@@ -99,7 +104,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
   },
   6: {
     id: 6,
-    code: code(6),
+    code: sheetCode(6),
     shortTitle: 'کالیبراسیون صبحگاهی',
     fullTitle: 'کالیبراسیون صبحگاهی و دامنهٔ پذیرش رسپی',
     sessionLabel: 'جلسهٔ دوم · کالیبراسیون حرفه‌ای اسپرسو',
@@ -109,7 +114,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
   },
   7: {
     id: 7,
-    code: code(7),
+    code: sheetCode(7),
     shortTitle: 'چالش ۵ شات',
     fullTitle: 'چالش کالیبراسیون در پنج شات (ارزیابی گروهی)',
     sessionLabel: 'جلسهٔ دوم · چالش کالیبراسیون',
@@ -118,7 +123,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
       'تشخیص ایراد در شات ۱، اصلاح تک‌متغیره در شات‌های ۲ و ۳، تکرار و تأیید در شات‌های ۴ و ۵ و ثبت کل دورریز قهوه.',
   },
   9: {
-    id: 9, code: code(9),
+    id: 9, code: sheetCode(9),
     shortTitle: 'اسپرسوی خالص و اسپرسو با شیر',
     fullTitle: 'خواندن برچسب شیر و مقایسهٔ یک رسپی با شیر و بدون شیر',
     sessionLabel: 'جلسهٔ سوم · شناخت کاربردی شیر',
@@ -126,7 +131,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
     questionOrGoal: 'شیر چه تغییری در طعم، بافت و وضوح قهوه ایجاد کرد؟',
   },
   10: {
-    id: 10, code: code(10),
+    id: 10, code: sheetCode(10),
     shortTitle: 'میکروفوم، لاته‌آرت و رسپی شیری',
     fullTitle: 'تمرین بخاردهی، ریزش و کالیبراسیون نوشیدنی شیری',
     sessionLabel: 'جلسهٔ سوم · طراحی نوشیدنی شیری',
@@ -134,7 +139,7 @@ export const SHEET_METADATA: Record<SheetId, SheetMetadata> = {
     questionOrGoal: 'کدام ترکیب از وزن شیر، رسپی اسپرسو و بافت فوم برای سرو مناسب است؟',
   },
   11: {
-    id: 11, code: code(11),
+    id: 11, code: sheetCode(11),
     shortTitle: 'اجرای سفارش و تحویل شیفت',
     fullTitle: 'چالش مستقل بار و ثبت اطلاعات برای شیفت بعد',
     sessionLabel: 'جلسهٔ سوم · مدیریت بار',

@@ -23,7 +23,7 @@ import {
   createEmptySheet5,
   createEmptySheet6,
   createEmptySheet7,
-  DEFAULT_ACADEMY_NAME, SHEET_IDS, SHEET_METADATA, ORIGINAL_SHEET_IDS, sheetNumber,
+  DEFAULT_ACADEMY_NAME, SHEET_IDS, SHEET_METADATA, ORIGINAL_SHEET_IDS, sheetCode, sheetNumber,
 } from '../../data/datasheets';
 import {
   mapTimeToSvgY,
@@ -982,7 +982,7 @@ export function A4PrintView({
         {ids.map((id, index) => {
           const meta = SHEET_METADATA[id];
           const target = 'print-sheet-' + id;
-          const number = sheetNumber(id);
+          const number = sheetNumber(id, original);
           const tip = id === 8 || id === 9 || id === 10 || id === 11 ? PRACTICALS[id].reminder : reminders[id];
           return (
             <section id={target} key={id} className="a4-sheet-container">
@@ -1001,7 +1001,7 @@ export function A4PrintView({
                     </div>
                     <h2>دیتاشیت {number}: {meta.fullTitle}</h2>
                   </div>
-                  <span dir="ltr">{meta.code}</span>
+                  <span dir="ltr">{sheetCode(id, original)}</span>
                 </header>
                 <div className="sheet-content">{content(id)}</div>
                 <footer className="workbook-foot">

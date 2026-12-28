@@ -20,7 +20,7 @@ import type {
   SheetId,
   TraineeRecord,
 } from '../types/barista';
-import { ORIGINAL_SHEET_IDS, SHEET_IDS, SHEET_METADATA, sheetCount, sheetNumber } from '../data/datasheets';
+import { ORIGINAL_SHEET_IDS, SHEET_IDS, SHEET_METADATA, sheetCount, sheetCode, sheetNumber } from '../data/datasheets';
 import { api } from '../services/api';
 import { toPersianDigits } from '../utils/baristaMath';
 import {
@@ -404,7 +404,7 @@ export function InstructorPortal({
           <div className="space-y-5">
             <div className="bg-[#1E293B] text-white rounded-2xl p-4 sm:p-5">
               <div className="text-xs text-[#FACC15] font-semibold">
-                حالت مرور و گفتگو با مهارت‌جو · {SHEET_METADATA[reviewSheetId].code} · غیرقابل تغییر
+                حالت مرور و گفتگو با مهارت‌جو · {sheetCode(reviewSheetId, showOriginal)} · غیرقابل تغییر
               </div>
               <h2 className="text-base sm:text-lg font-extrabold mt-1">
                 {SHEET_METADATA[reviewSheetId].fullTitle}
@@ -469,7 +469,7 @@ export function InstructorPortal({
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-500">
-                      دیتاشیت {sheetNumber(sheetId)} · <bdi dir="ltr">{meta.code}</bdi>
+                      دیتاشیت {sheetNumber(sheetId, showOriginal)} · <bdi dir="ltr">{sheetCode(sheetId, showOriginal)}</bdi>
                     </span>
                     {sub ? (
                       <span className="font-bold text-emerald-700 inline-flex items-center gap-1">

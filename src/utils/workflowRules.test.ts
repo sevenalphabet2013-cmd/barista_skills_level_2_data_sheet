@@ -18,7 +18,7 @@ import {
   isValidEmailFormat,
   validateSubmissionMinimum,
 } from './workflowRules.ts';
-import { SHEET_IDS, SHEET_METADATA, createEmptySheet1 } from '../data/datasheets.ts';
+import { ORIGINAL_SHEET_IDS, SHEET_IDS, SHEET_METADATA, createEmptySheet1, sheetCode, sheetNumber } from '../data/datasheets.ts';
 import {
   CHART_BOUNDS,
   computeRatioRayGeometry,
@@ -73,7 +73,7 @@ test('sequential workflow rules lock future sheets and prevent editing completed
   assert.equal(getExerciseStatus(1, [], {1:createEmptySheet1()}), 'active');
   for (const [index, id] of SHEET_IDS.entries()) {
     assert.equal(getNextUnlockedSheetId(SHEET_IDS.slice(0,index)), id);
-    assert.equal(SHEET_METADATA[id].code, 'DS-'+String([1,2,3,4,5,6,9][index]).padStart(2,'0'));
+    assert.equal(SHEET_METADATA[id].code, 'DS-'+String(index+1).padStart(2,'0'));
   }
   assert.equal(getNextUnlockedSheetId(SHEET_IDS), null);
   assert.equal(getExerciseStatus(2, []), 'locked');
@@ -94,6 +94,18 @@ test('sequential workflow rules lock future sheets and prevent editing completed
   assert.equal(getNextUnlockedSheetId([1, 2, 3, 4, 5, 6, 7]), 8);
   assert.equal(canEditExercise(7, [1, 2, 3, 4, 5, 6, 7]), false);
   assert.equal(canViewExercise(7, [1, 2, 3, 4, 5, 6, 7]), false);
+});
+
+test('Milk keeps key 9 while its page and code follow the selected edition', () => {
+  assert.equal(getNextUnlockedSheetId([1,2,8,12,4,5]), 9);
+  assert.equal(sheetNumber(9), '۷');
+  assert.equal(sheetCode(9), 'DS-07');
+  assert.equal(sheetNumber(9, true), '۹');
+  assert.equal(sheetCode(9, true), 'DS-09');
+  for (const [index, id] of ORIGINAL_SHEET_IDS.entries()) {
+    assert.equal(sheetNumber(id, true), toPersianDigits(index+1));
+    assert.equal(sheetCode(id, true), 'DS-'+String(index+1).padStart(2,'0'));
+  }
 });
 
 test('validateSubmissionMinimum blocks blank sheets and accepts filled sheets', () => {
